@@ -15,10 +15,12 @@
       {% endif %}
 
       {% if component.model.errorMessage %}
-        <p id="{{ component.model.id }}-error" class="govuk-error-message">
-          <span class="govuk-visually-hidden">Error:</span>
-          {{ component.model.errorMessage.text }}
-        </p>
+        <div id="{{ component.model.id }}" tabindex="-1">
+          <p id="{{ component.model.id }}-error" class="govuk-error-message">
+            <span class="govuk-visually-hidden">Error:</span>
+            {{ component.model.errorMessage.text }}
+          </p>
+        </div>
       {% endif %}
 
       {% for item in component.model.items %}

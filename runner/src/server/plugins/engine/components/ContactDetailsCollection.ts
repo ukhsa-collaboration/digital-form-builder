@@ -184,9 +184,12 @@ export class ContactDetailsCollection extends FormComponent {
     const childViewModels = this.children.getViewModel(formData, childErrors);
     // Hidden children are rendered through the standard component pipeline
     // (componentList) rather than as visible inputs.
-    const hiddenFields = childViewModels.filter(
-      (vm) => vm.type === "HiddenField"
-    );
+    const hiddenFields = childViewModels
+      .filter((vm) => vm.type === "HiddenField")
+      .map((vm) => ({
+        ...vm,
+        model: { ...vm.model, id: `${vm.model.id}-validation` },
+      }));
     const componentViewModels = childViewModels
       .filter((vm) => vm.type !== "HiddenField")
       .map((vm) => vm.model);
