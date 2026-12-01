@@ -1,5 +1,8 @@
 import { Schema } from "joi";
-import { InputFieldsComponentsDef } from "@xgovformbuilder/model";
+import {
+  ContactDetailsCollectionComponent,
+  ContactDetailsField,
+} from "@xgovformbuilder/model";
 import Joi from "joi";
 
 import { FormComponent } from "./FormComponent";
@@ -15,10 +18,9 @@ import { ListItem } from "./types";
 
 /**
  * Composite component rendering mobile number + email + landline inside a single fieldset,
- * with a cross-field rule: at least one of the mobile or email must be provided (when the
- * component is required).
+ * with configurable cross-field rules when the component is required.
  *
- * The "at least one" rule is enforced in Pass 1 (form schema) via a synthetic
+ * The rules are enforced in Pass 1 (form schema) via a synthetic
  * key on `this.name`. A hidden <input> with the same name is rendered alongside
  * the visible inputs so that key is always present in the payload — Joi only
  * runs validators on keys that exist in the input being validated.
@@ -26,15 +28,70 @@ import { ListItem } from "./types";
 const DEFAULT_EMAIL_MESSAGE = "Enter an email address in the correct format";
 const MOBILE_NUMBER_FIELD = "mobile_number";
 const ERROR_LINK_TARGET_FIELD = MOBILE_NUMBER_FIELD;
+const contactFieldLabels: Record<ContactDetailsField, string> = {
+  mobile_number: "a mobile number",
+  landline_number: "a landline number",
+  email_address: "an email address",
+};
+const contactFields = Object.keys(contactFieldLabels);
+const contactRulesSchema = Joi.object({
+  requireAnyOf: Joi.array()
+    .items(Joi.string().valid(...contactFields))
+    .min(1)
+    .unique(),
+  requireAllOf: Joi.array()
+    .items(Joi.string().valid(...contactFields))
+    .min(1)
+    .unique(),
+}).unknown(true);
+
+function joinFields(
+  fields: ContactDetailsField[],
+  conjunction: string
+): string {
+  const labels = fields.map((field) => contactFieldLabels[field]);
+  return labels.length < 2
+    ? labels[0]
+    : `${labels.slice(0, -1).join(", ")} ${conjunction} ${
+        labels[labels.length - 1]
+      }`;
+}
+
 export class ContactDetailsCollection extends FormComponent {
   children: ComponentCollection;
 
-  // Joi schema for the cross-field "at least one of mobile/email" rule.
-  // Attached to the synthetic [this.name] key in the form schema.
   private contactRequiredSchema: Joi.Schema;
 
-  constructor(def: InputFieldsComponentsDef, model: FormModel) {
+  constructor(def: ContactDetailsCollectionComponent, model: FormModel) {
     super(def, model);
+
+    const { error } = contactRulesSchema.validate(def.options);
+    if (error) {
+      throw new Error(
+        `Invalid contact details rules for "${def.name}": ${error.message}`
+      );
+    }
+
+    const { requireAnyOf, requireAllOf } = def.options;
+    if (requireAnyOf?.some((field) => requireAllOf?.includes(field))) {
+      throw new Error(
+        `Invalid contact details rules for "${def.name}": requireAnyOf and requireAllOf must not overlap`
+      );
+    }
+    const anyFields: ContactDetailsField[] =
+      requireAnyOf ?? (requireAllOf ? [] : ["mobile_number", "email_address"]);
+    const allFields = requireAllOf ?? [];
+    const defaultMessage =
+      requireAnyOf || requireAllOf
+        ? `Enter ${[
+            allFields.length ? joinFields(allFields, "and") : "",
+            anyFields.length
+              ? `at least one of ${joinFields(anyFields, "or")}`
+              : "",
+          ]
+            .filter(Boolean)
+            .join(" and ")} so we can contact you`
+        : "Enter a mobile number or email address so we can contact you";
 
     this.children = new ComponentCollection(
       [
@@ -108,31 +165,34 @@ export class ContactDetailsCollection extends FormComponent {
       landline_number: Joi.string().empty(["", null]),
     });
 
-    // Cross-field rule enforcing "at least one of mobile/email" when the component is required.
-    // Injected as callback on the synthetic [this.name] key in getFormSchemaKeys.
     this.contactRequiredSchema = Joi.any()
       .custom((value, helpers) => {
-        const root = helpers.state.ancestors[0] as any;
-        const hasMobile =
-          root?.mobile_number && String(root.mobile_number).trim() !== "";
-        const hasEmail =
-          root?.email_address && String(root.email_address).trim() !== "";
-        if (!hasMobile && !hasEmail) {
+        const root: Record<string, unknown> = helpers.state.ancestors[0];
+        const hasValue = (field: string) => {
+          const fieldValue = root[field];
+          return typeof fieldValue === "string" && fieldValue.trim() !== "";
+        };
+        if (
+          (anyFields.length > 0 && !anyFields.some(hasValue)) ||
+          !allFields.every(hasValue)
+        ) {
           return helpers.error("any.invalid");
         }
         return value;
       })
       .messages({
         "any.invalid":
-          (this.options as any)?.customValidationMessages?.["any.required"] ??
-          "Enter a mobile number or email address so we can contact you",
+          def.options.customValidationMessages?.["any.required"] ??
+          defaultMessage,
       });
   }
 
   getFormSchemaKeys() {
     // Inherit child keys, then add the synthetic key for the cross-field rule.
     const childrenKeys = this.children.getFormSchemaKeys();
-    const isRequired = (this.options as any)?.required !== false;
+    const options = this.options;
+    const isRequired =
+      !options || !("required" in options) || options.required !== false;
 
     if (!isRequired) return childrenKeys;
 

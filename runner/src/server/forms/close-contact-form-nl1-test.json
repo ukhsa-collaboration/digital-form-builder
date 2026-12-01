@@ -310,26 +310,20 @@
           "schema": {}
         },
         {
-          "name": "CIzhto",
-          "options": {},
-          "type": "Html",
-          "content": "<br/><h2 class='govuk-heading-m'>Contact details</h2>"
-        },
-        {
-          "name": "dieFHl",
-          "options": {},
-          "type": "Html",
-          "content": "<span id='at-least-one' class='govuk-body govuk-!-display-block govuk-!-margin-bottom-3'>Provide at least one contact detail below.</span>"
-        },
-        {
           "name": "contact_details_collection",
           "options": {
+            "requireAnyOf": [
+              "mobile_number",
+              "landline_number",
+              "email_address"
+            ],
             "customValidationMessages": {
-              "any.required": "Provide a mobile number, email or both"
+              "any.required": "Provide a mobile number, landline number or email address"
             }
           },
           "type": "ContactDetailsCollection",
-          "title": "Contact Details"
+          "title": "Contact Details",
+          "hint": "Provide at least one contact detail"
         }
       ],
       "next": [{ "path": "/close-contact" }]
@@ -452,8 +446,13 @@
         {
           "name": "contact_details_collection",
           "options": {
+            "requireAnyOf": [
+              "mobile_number",
+              "landline_number",
+              "email_address"
+            ],
             "customValidationMessages": {
-              "any.required": "Provide a mobile number, email or both"
+              "any.required": "Provide a mobile number, landline number or email address"
             }
           },
           "type": "ContactDetailsCollection",
