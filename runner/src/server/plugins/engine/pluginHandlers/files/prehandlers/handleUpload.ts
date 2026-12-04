@@ -14,7 +14,7 @@ export async function handleUpload(
   h: HapiResponseToolkit,
   config?: { url?: string; additionalHeaders?: Record<string, string> }
 ) {
-  const { cacheService, uploadService } = request.services([]);
+  const { cacheService, uploadService } = request.service.getServices("cacheService", "uploadService");
   const state = await cacheService.getState(request);
   let originalFilenames = state?.originalFilenames ?? {};
   let logger = request.server.logger;
