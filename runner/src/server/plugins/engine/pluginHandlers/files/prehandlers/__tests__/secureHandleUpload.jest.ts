@@ -68,6 +68,12 @@ const buildRequest = (
     },
     yar: {
       correlationId: "session-id",
+      get: (key: string) => (key === "correlationId" ? "session-id" : undefined),
+      set: (key: string, value: string) => {
+        if (key === "correlationId") {
+          request.yar.correlationId = value;
+        }
+      },
     },
   };
 
