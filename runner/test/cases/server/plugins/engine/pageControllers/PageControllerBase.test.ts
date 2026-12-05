@@ -81,6 +81,88 @@ suite("PageControllerBase", () => {
     });
   });
 
+  suite("contact details errors", () => {
+    const buildPage = () =>
+      new PageControllerBase(
+        new FormModel(
+          {
+            pages: [],
+            startPage: "/start",
+            sections: [],
+            lists: [],
+            conditions: [],
+          },
+          {}
+        ),
+        {
+          path: "/contact-details",
+          title: "Contact details",
+          components: [
+            {
+              type: "ContactDetailsCollection",
+              name: "contact_details",
+              title: "Contact details",
+              options: { required: true },
+            },
+          ],
+        }
+      );
+
+    test("renders the required error on the collection while linking to the mobile input", () => {
+      const page = buildPage();
+      const payload = {
+        contact_details: "",
+        mobile_number: "",
+        landline_number: "",
+        email_address: "",
+      };
+      const { errors } = page.validateForm(payload);
+      const text =
+        "Enter a mobile number or email address so we can contact you";
+
+      expect(errors?.errorList).to.equal([
+        {
+          path: "contact_details",
+          href: "#mobile_number",
+          name: "contact_details",
+          text,
+        },
+      ]);
+
+      const [{ model }] = page.components.getViewModel(payload, errors);
+      expect(model.errorMessage).to.equal({ text });
+      model.items?.forEach((item) => {
+        expect(item).to.not.include(["errorMessage"]);
+      });
+      expect(model.hiddenFields?.[0].model.errorMessage).to.be.undefined();
+    });
+
+    test("keeps invalid mobile errors on the mobile input", () => {
+      const page = buildPage();
+      const payload = {
+        contact_details: "",
+        mobile_number: "+14155552671",
+        landline_number: "",
+        email_address: "name@example.com",
+      };
+      const { errors } = page.validateForm(payload);
+      const text = "Enter a mobile number in the correct format";
+
+      expect(errors?.errorList).to.equal([
+        {
+          path: "mobile_number",
+          href: "#mobile_number",
+          name: "mobile_number",
+          text,
+        },
+      ]);
+
+      const [{ model }] = page.components.getViewModel(payload, errors);
+      expect(model.errorMessage).to.be.undefined();
+      expect(model.items?.[0]).to.include({ errorMessage: { text } });
+    });
+  });
+
   suite("proceed", () => {
     const mockH = { redirect: (path: string) => path };
     const requestWithReturnUrl = {

@@ -463,20 +463,15 @@ export class PageControllerBase {
       });
 
       const errorList = validationResult.error.details.map((err) => {
-        let name = err.path
+        const name = err.path
           .map((name: string, index: number) =>
             index > 0 ? `__${name}` : name
           )
           .join("");
 
-        const mappedName = fieldMapping[name];
-        if (mappedName) {
-          name = mappedName;
-        }
-
         return {
           path: err.path.join("."),
-          href: `#${name}`,
+          href: `#${fieldMapping[name] ?? name}`,
           name: name,
           text: err.message.replace(isoRegex, (text) => {
             return format(parseISO(text), "d MMMM yyyy");
