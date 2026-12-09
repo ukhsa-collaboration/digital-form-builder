@@ -3,6 +3,8 @@ import {
   acceptTermsOnSummary,
   answerYesNo,
   answerYesNoAndContinue,
+  clickBack,
+  clickChangeLink,
   clickContinue,
   fillRecipientName,
   lookupAndConfirmAddress,
@@ -123,4 +125,101 @@ test("orders a kit delivered and reported to different addresses", async ({
   await expect(
     page.getByText(resultsRecipient.firstName).first()
   ).toBeVisible();
+});
+
+test.describe("back links", () => {
+  test("walk back through the journey and keep answers", async ({ page }) => {
+    await startOrder(page);
+    await expect(page).toHaveURL(/\/previous-test$/);
+    await answerYesNoAndContinue(page, /tested this address before/, "No");
+    await expect(page).toHaveURL(/\/your-details$/);
+
+    await clickBack(page);
+    await expect(page).toHaveURL(/\/previous-test$/);
+    await expect(
+      page.getByRole("radio", { name: "No", exact: true })
+    ).toBeChecked();
+
+    await clickBack(page);
+    await expect(page).toHaveURL(/address-confirm/);
+
+    await clickBack(page);
+    await expect(page).toHaveURL(/gas-test-kit-property-address-postcode/);
+  });
+
+  test("back from the free test eligibility page returns to the previous question", async ({
+    page,
+  }) => {
+    await startOrder(page);
+    await answerYesNoAndContinue(page, /tested this address before/, "Yes");
+    await answerYesNoAndContinue(page, /level above the action level/, "Yes");
+    await answerYesNoAndContinue(page, /taken any steps to reduce/, "Yes");
+    await expect(page).toHaveURL(/\/free-test-eligibility$/);
+
+    await clickBack(page);
+    await expect(page).toHaveURL(/taken any steps|steps/i);
+  });
+});
+
+test.describe("change links", () => {
+  async function reachSummary(page: Page) {
+    await startOrder(page);
+    await answerYesNoAndContinue(page, /tested this address before/, "No");
+    await fillYourDetails(page);
+    await answerYesNo(page, /kit delivered to/, "Yes");
+    await answerYesNoAndContinue(page, /results delivered to/, "Yes");
+    await expect(page).toHaveURL(/\/summary$/);
+  }
+
+  test("changing an answer returns to the summary with the new value", async ({
+    page,
+  }) => {
+    await reachSummary(page);
+
+    await clickChangeLink(page, /Change.*Email address/i);
+    await expect(page).toHaveURL(/\/your-details\?.*returnUrl=/);
+    await page.getByLabel("Email address").fill("new.address@example.com");
+    await clickContinue(page);
+
+    await expect(page).toHaveURL(/\/summary$/);
+    await expect(page.getByText("new.address@example.com")).toBeVisible();
+    await expect(page.getByText(applicantEmail)).toHaveCount(0);
+  });
+
+  test("back link on a change page returns to the summary", async ({
+    page,
+  }) => {
+    await reachSummary(page);
+
+    await clickChangeLink(page, /Change.*Email address/i);
+    await expect(page).toHaveURL(/returnUrl=/);
+    await clickBack(page);
+
+    await expect(page).toHaveURL(/\/summary$/);
+    await expect(page.getByText(applicantEmail)).toBeVisible();
+  });
+
+  test("changing an answer that ignores returnUrl still returns to the summary", async ({
+    page,
+  }) => {
+    await reachSummary(page);
+
+    await expect(page.getByText(propertyAddress.building)).toHaveCount(3);
+
+    // Click on change link for measurement address
+    await clickChangeLink(page, /Change.*Measurement address/i);
+    await expect(page).toHaveURL(/returnUrl=/);
+
+    // Fill in the new measurement address
+    await lookupAndConfirmAddress(page, {
+      ...propertyAddress,
+      building: "THE DEPARTMENT FOR BUSINESS & TRADE",
+    });
+
+    await expect(page).toHaveURL(/\/summary$/);
+    await expect(
+      page.getByText("THE DEPARTMENT FOR BUSINESS & TRADE")
+    ).toBeVisible();
+    await expect(page.getByText(propertyAddress.building)).toHaveCount(2);
+  });
 });

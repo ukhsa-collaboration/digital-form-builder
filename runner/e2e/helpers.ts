@@ -65,3 +65,11 @@ export async function acceptTermsOnSummary(page: Page) {
   await expect(page).toHaveURL(/\/summary$/);
   await page.getByRole("checkbox").check();
 }
+
+export async function clickBack(page: Page) {
+  await page.locator(".govuk-back-link").click();
+}
+
+export async function clickChangeLink(page: Page, label: string | RegExp) {
+  await page.getByRole("link", { name: label }).first().click();
+}
