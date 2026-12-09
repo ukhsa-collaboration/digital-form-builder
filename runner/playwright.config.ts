@@ -1,4 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
+import dotenv from "dotenv";
+import path from "path";
+
+dotenv.config({ path: path.resolve(__dirname, "../.env.test") });
 
 const PORT = 3009;
 const isCI = !!process.env.CI;
@@ -25,6 +29,8 @@ export default defineConfig({
     url: `http://localhost:${PORT}/health-check`,
     timeout: 60_000,
     reuseExistingServer: !isCI,
+    stdout: "pipe",
+    stderr: "pipe",
     env: {
       ...process.env,
       NODE_ENV: "test",
@@ -33,7 +39,7 @@ export default defineConfig({
       SESSION_COOKIE_PASSWORD:
         "playwright-e2e-only-session-cookie-password-not-a-secret",
       LOG_LEVEL: "trace",
-      DISABLE_LOG_REDACTION: "false",
+      DISABLE_LOG_REDACTION: "true",
       ALLOW_USER_TEMPLATES: "true",
       PREVIEW_MODE: "true",
     },

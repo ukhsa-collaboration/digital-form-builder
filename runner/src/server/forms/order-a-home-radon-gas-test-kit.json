@@ -707,7 +707,7 @@
         {
           "name": "kitLastName",
           "type": "TextField",
-          "title": "Last Name",
+          "title": "Last name",
           "options": {
             "customValidationMessages": {
               "string.empty": "Enter the last name of the recipient of the radon gas test kit"
@@ -1054,15 +1054,11 @@
           }
         },
         {
-          "name": "ResultsDeliveryQuestion",
-          "type": "Para",
-          "content": "<p class=\"govuk-body-m\"><h2 class=\"govuk-heading-m\">Is this the address you want your radon gas test results delivered to?</h2></p>"
-        },
-        {
           "name": "kitResultsConfirmation",
           "type": "YesNoField",
-          "title": " ",
+          "title": "Is this the address you want your radon gas test results delivered to?",
           "options": {
+            "legendClasses": "govuk-fieldset__legend--m govuk-heading-m govuk-!-font-weight-bold",
             "exposeToContext": true,
             "customValidationMessages": {
               "any.required": "Select yes if this is the address you want your radon gas test results delivered to"
@@ -1116,7 +1112,7 @@
         {
           "name": "resultsLastName",
           "type": "TextField",
-          "title": "Last Name",
+          "title": "Last name",
           "options": {
             "customValidationMessages": {
               "string.empty": "Enter the last name of the recipient of the radon gas test results"
