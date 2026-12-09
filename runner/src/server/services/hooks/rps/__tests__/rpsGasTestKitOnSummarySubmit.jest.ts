@@ -97,6 +97,23 @@ describe("rpsGasTestKitOnSummarySubmit addresses", () => {
     expect(data.resultsRecipientAddress.fullAddress).toBe("2 Kit");
   });
 
+  test("sends the edited results copy after the kit address was confirmed for results", async () => {
+    const data = await submit({
+      ...property,
+      kitAddressConfirmation: false,
+      resultAddressConfirmation: false,
+      kitResultsConfirmation: true,
+      kitFirstName: "Kit",
+      kitAddress_selectedAddress: address("2 Kit"),
+      resultsFirstName: "EditedResults",
+      resultAddress_selectedAddress: address("3 Edited Result"),
+    });
+
+    expect(data.kitRecipientAddress.fullAddress).toBe("2 Kit");
+    expect(data.resultsRecipientAddress.fullAddress).toBe("3 Edited Result");
+    expect(data.resultsRecipient.firstName).toBe("EditedResults");
+  });
+
   test("sends a separately entered results address", async () => {
     const data = await submit({
       ...property,

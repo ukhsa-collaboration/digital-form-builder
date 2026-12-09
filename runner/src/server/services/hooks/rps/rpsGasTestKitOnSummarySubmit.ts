@@ -85,16 +85,24 @@ export const rpsGasTestKitOnSummarySubmit: Hook<void> = async (
 
   const resultsFollowKit = !kitSameAsProperty && resultsSameAsKit;
 
-  const resultsRecipient: StoreGtkData["resultsRecipient"] = resultsFollowKit
-    ? kitRecipient
-    : resultsSameAsProperty && state["resultsFirstName"] === undefined
-    ? customerRecipentDetails
-    : recipientFromState("results");
+  // Results fields are set by a prefill copy or by the user. The fallbacks
+  // cover sessions saved before the copy existed.
+  const resultsRecipient: StoreGtkData["resultsRecipient"] =
+    state["resultsFirstName"] !== undefined
+      ? recipientFromState("results")
+      : resultsFollowKit
+      ? kitRecipient
+      : resultsSameAsProperty
+      ? customerRecipentDetails
+      : recipientFromState("results");
 
-  const resultsRecipientAddress = resultsFollowKit
-    ? kitRecipientAddress
-    : resolveSelectedAddress(state, "resultAddress") ??
-      (resultsSameAsProperty ? measurementAddress : undefined);
+  const resultsRecipientAddress =
+    resolveSelectedAddress(state, "resultAddress") ??
+    (resultsFollowKit
+      ? kitRecipientAddress
+      : resultsSameAsProperty
+      ? measurementAddress
+      : undefined);
 
   const uuid = getOrCreateCorrelationId(request);
 

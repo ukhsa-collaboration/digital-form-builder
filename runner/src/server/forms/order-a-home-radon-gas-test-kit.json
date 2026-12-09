@@ -1037,6 +1037,7 @@
     {
       "path": "/kit-address-results-confirm",
       "title": "Delivery Details",
+      "controller": "PrefillPageController",
       "options": {
         "honorReturnURL": [
           { "condition": "kitResultsConfirmationYes", "value": true },
@@ -1084,6 +1085,7 @@
       "options": {
         "honorReturnURL": [
           { "condition": "resultAddressCorrect", "value": true },
+          { "condition": "kitResultsConfirmationYes", "value": true },
           { "value": false }
         ]
       },
@@ -1524,49 +1526,21 @@
                 {
                   "type": "component",
                   "title": "Results recipient",
-                  "changeUrl": [
-                    {
-                      "condition": "kitResultsConfirmationYes",
-                      "value": "/kit-recipient"
-                    },
-                    { "value": "/results-recipient" }
-                  ],
+                  "changeUrl": "/results-recipient",
                   "value": {
                     "name": "resultsRecipient",
                     "type": "Para",
-                    "content": [
-                      {
-                        "condition": "kitResultsConfirmationYes",
-                        "value": "{{kitTitle}} {{kitFirstName}} {{kitLastName}}"
-                      },
-                      {
-                        "value": "{{resultsTitle or title}} {{resultsFirstName or firstName}} {{resultsLastName or lastName}}"
-                      }
-                    ]
+                    "content": "{{resultsTitle or title}} {{resultsFirstName or firstName}} {{resultsLastName or lastName}}"
                   }
                 },
                 {
                   "type": "component",
                   "title": "Results address",
-                  "changeUrl": [
-                    {
-                      "condition": "kitResultsConfirmationYes",
-                      "value": "/kit-address-results-confirm"
-                    },
-                    { "value": "/gas-test-kit-result-address-postcode" }
-                  ],
+                  "changeUrl": "/gas-test-kit-result-address-postcode",
                   "value": {
                     "name": "displayResultAddress",
                     "type": "DisplayAddress",
-                    "content": [
-                      {
-                        "condition": "kitResultsConfirmationYes",
-                        "value": "{{kitAddress_fullSelectedAddress}}"
-                      },
-                      {
-                        "value": "{{resultAddress_fullSelectedAddress or propertyAddress_fullSelectedAddress}}"
-                      }
-                    ]
+                    "content": "{{resultAddress_fullSelectedAddress or propertyAddress_fullSelectedAddress}}"
                   }
                 }
               ]

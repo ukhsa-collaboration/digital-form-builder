@@ -29,18 +29,19 @@ const RECIPIENT_FIELDS = [
 ] as const;
 
 /**
- * Copies the customer's name into a recipient's name fields (`kit*` or
- * `results*`). The values are copied, not linked, so the recipient can later
- * be edited independently of the customer.
+ * Copies a name into a recipient's name fields (`kit*` or `results*`), taken
+ * from the customer or from another recipient. The values are copied, not
+ * linked, so the recipient can later be edited independently.
  */
-const copyCustomerToRecipient = (
+const copyRecipient = (
   state: Readonly<HookState>,
-  recipientPrefix: string
+  from: "customer" | "kit",
+  to: "kit" | "results"
 ): PrefillPatch =>
   Object.fromEntries(
     RECIPIENT_FIELDS.map(([customerKey, suffix]) => [
-      `${recipientPrefix}${suffix}`,
-      state[customerKey],
+      `${to}${suffix}`,
+      state[from === "customer" ? customerKey : `${from}${suffix}`],
     ])
   );
 
@@ -73,13 +74,20 @@ const reduceSubmitted = (
       return {
         ...(state["kitAddressConfirmation"] === true && {
           ...copyAddress(state, "propertyAddress", "kitAddress"),
-          ...copyCustomerToRecipient(state, "kit"),
+          ...copyRecipient(state, "customer", "kit"),
         }),
         ...(state["resultAddressConfirmation"] === true && {
           ...copyAddress(state, "propertyAddress", "resultAddress"),
-          ...copyCustomerToRecipient(state, "results"),
+          ...copyRecipient(state, "customer", "results"),
         }),
       };
+    case "/kit-address-results-confirm":
+      return state["kitResultsConfirmation"] === true
+        ? {
+            ...copyAddress(state, "kitAddress", "resultAddress"),
+            ...copyRecipient(state, "kit", "results"),
+          }
+        : {};
     default:
       return {};
   }

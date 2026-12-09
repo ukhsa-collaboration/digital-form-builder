@@ -13,18 +13,23 @@ describe("order-a-home-radon-gas-test-kit form", () => {
   );
   const model = new FormModel(def, { basePath: "gtk" });
 
-  test("/kit-details is a prefill page backed by a registered hook", () => {
-    const page = model.pages.find((p) => p.path === "/kit-details");
-
-    expect(page).toBeInstanceOf(PrefillPageController);
+  test("the once-only pages are prefill pages backed by a registered hook", () => {
+    for (const path of ["/kit-details", "/kit-address-results-confirm"]) {
+      expect(model.pages.find((p) => p.path === path)).toBeInstanceOf(
+        PrefillPageController
+      );
+    }
     expect(Object.keys(hookRegistry)).toContain(
       def.hooks["PrefillPageController.onPost"]
     );
   });
 
-  test("no summary change link sends the user back to the once-only page", () => {
-    const summary = def.pages.find((p) => p.path === "/summary");
+  test("no summary change link sends the user back to a once-only page", () => {
+    const summary = JSON.stringify(
+      def.pages.find((p) => p.path === "/summary")
+    );
 
-    expect(JSON.stringify(summary)).not.toContain('"/kit-details"');
+    expect(summary).not.toContain('"/kit-details"');
+    expect(summary).not.toContain('"/kit-address-results-confirm"');
   });
 });

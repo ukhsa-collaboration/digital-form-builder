@@ -65,6 +65,35 @@ describe("rpsGtkPrefillPageOnPost", () => {
     expect(patch).toHaveProperty("resultsFirstName", "Ada");
   });
 
+  test("copies the kit address and recipient to results when confirmed for results", async () => {
+    const patch = await run(
+      {
+        kitAddress_selectedAddress: { address: "2 Kit", udprn: "2" },
+        kitTitle: "Dr",
+        kitFirstName: "Kit",
+        kitLastName: "Person",
+        kitResultsConfirmation: true,
+      },
+      "/kit-address-results-confirm"
+    );
+
+    expect(patch).toMatchObject({
+      resultAddress_selectedAddress: { address: "2 Kit", udprn: "2" },
+      resultsTitle: "Dr",
+      resultsFirstName: "Kit",
+      resultsLastName: "Person",
+    });
+  });
+
+  test("copies nothing for results when the kit address was not confirmed for results", async () => {
+    expect(
+      await run(
+        { kitFirstName: "Kit", kitResultsConfirmation: false },
+        "/kit-address-results-confirm"
+      )
+    ).toEqual({});
+  });
+
   test("copies nothing when the answers are no", async () => {
     expect(
       await run({
