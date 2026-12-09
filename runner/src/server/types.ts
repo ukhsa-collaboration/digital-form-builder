@@ -72,9 +72,13 @@ declare module "@hapi/hapi" {
     };
     hook: {
       // plugin hooks
-      run<TReturn = void, TState extends HookState = HookState>(
+      run<
+        TReturn = void,
+        TState extends HookState = HookState,
+        TEvent = undefined
+      >(
         hookName: string,
-        context: { model: HookModel; state?: TState }
+        context: { model: HookModel; state?: TState; event?: TEvent }
       ): Promise<TReturn>;
     };
     i18n: {

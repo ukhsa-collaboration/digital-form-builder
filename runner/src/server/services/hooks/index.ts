@@ -1,7 +1,7 @@
 import { HapiRequest, HapiServer } from "server/types";
 import { ControllerError } from "server/plugins/engine/errors";
 import { hookRegistry, isHookAction } from "./registry";
-import { HookModel, HookState } from "./types";
+import { Hook, HookModel, HookState } from "./types";
 
 /**
  * Looks up and runs the hook configured in the form's top-level `hooks` block
@@ -17,6 +17,7 @@ export async function runHook(
   context: {
     model: HookModel;
     state?: HookState;
+    event?: unknown;
   }
 ) {
   const actionName = context.model.def.hooks?.[hookName];
@@ -46,14 +47,20 @@ export async function runHook(
     });
   }
 
-  const hook = hookRegistry[actionName];
+  // The action is chosen by name from form config, so each hook's specific
+  // event type can't be checked here; hooks only read the event they declare.
+  const hook = hookRegistry[actionName] as Hook<unknown, HookState, unknown>;
 
   const { cacheService } = request.service.getServices("cacheService");
 
   const state: HookState =
     context.state ?? (await cacheService.getState(request));
 
-  const result = await hook(request, { state, model: context.model });
+  const result = await hook(request, {
+    state,
+    model: context.model,
+    event: context.event,
+  });
 
   request.logger.trace([
     "runHook",
@@ -73,7 +80,7 @@ export default {
         (request: HapiRequest) => ({
           run: (
             hookName: string,
-            context: { model: HookModel; state?: HookState }
+            context: { model: HookModel; state?: HookState; event?: unknown }
           ) => runHook(hookName, request, context),
         }),
         { apply: true }

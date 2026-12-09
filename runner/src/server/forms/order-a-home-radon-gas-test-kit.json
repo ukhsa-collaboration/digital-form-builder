@@ -45,6 +45,7 @@
     }
   ],
   "hooks": {
+    "PrefillPageController.onPost": "rpsGtkPrefillPageOnPost",
     "HeadlessSummaryPageController.onSubmit": "rpsGasTestKitOnSummarySubmit",
     "TrustPaymentsAdapter.getBillingInformation": "rpsGetBillingInformation"
   },
@@ -611,6 +612,7 @@
     {
       "path": "/kit-details",
       "title": "Measurement address details",
+      "controller": "PrefillPageController",
       "options": {
         "honorReturnURL": false
       },
@@ -673,7 +675,10 @@
       "path": "/kit-recipient",
       "title": "Who is the recipient of the kit?",
       "options": {
-        "honorReturnURL": false
+        "honorReturnURL": [
+          { "condition": "kitAddressCorrect", "value": true },
+          { "value": false }
+        ]
       },
       "components": [
         {
@@ -1077,7 +1082,10 @@
       "path": "/results-recipient",
       "title": "Who is the recipient of the radon gas test results?",
       "options": {
-        "honorReturnURL": false
+        "honorReturnURL": [
+          { "condition": "resultAddressCorrect", "value": true },
+          { "value": false }
+        ]
       },
       "components": [
         {
@@ -1496,47 +1504,21 @@
                 {
                   "type": "component",
                   "title": "Delivery recipient",
-                  "changeUrl": [
-                    {
-                      "condition": "kitAddressIncorrect",
-                      "value": "/kit-recipient"
-                    },
-                    { "value": "/kit-details" }
-                  ],
+                  "changeUrl": "/kit-recipient",
                   "value": {
                     "name": "kitRecipient",
                     "type": "Para",
-                    "content": [
-                      {
-                        "condition": "kitAddressIncorrect",
-                        "value": "{{kitTitle}} {{kitFirstName}} {{kitLastName}}"
-                      },
-                      {
-                        "value": "{{title}} {{firstName}} {{lastName}}"
-                      }
-                    ]
+                    "content": "{{kitTitle or title}} {{kitFirstName or firstName}} {{kitLastName or lastName}}"
                   }
                 },
                 {
                   "type": "component",
                   "title": "Delivery address",
-                  "changeUrl": [
-                    {
-                      "condition": "kitAddressIncorrect",
-                      "value": "/gas-test-kit-kit-address-postcode"
-                    },
-                    { "value": "/kit-details" }
-                  ],
+                  "changeUrl": "/gas-test-kit-kit-address-postcode",
                   "value": {
                     "name": "displayKitAddress",
                     "type": "DisplayAddress",
-                    "content": [
-                      {
-                        "condition": "kitAddressIncorrect",
-                        "value": "{{kitAddress_fullSelectedAddress}}"
-                      },
-                      { "value": "{{propertyAddress_fullSelectedAddress}}" }
-                    ]
+                    "content": "{{kitAddress_fullSelectedAddress or propertyAddress_fullSelectedAddress}}"
                   }
                 },
                 {
@@ -1547,11 +1529,7 @@
                       "condition": "kitResultsConfirmationYes",
                       "value": "/kit-recipient"
                     },
-                    {
-                      "condition": "resultAddressIncorrect",
-                      "value": "/results-recipient"
-                    },
-                    { "value": "/kit-details" }
+                    { "value": "/results-recipient" }
                   ],
                   "value": {
                     "name": "resultsRecipient",
@@ -1562,11 +1540,7 @@
                         "value": "{{kitTitle}} {{kitFirstName}} {{kitLastName}}"
                       },
                       {
-                        "condition": "resultAddressIncorrect",
-                        "value": "{{resultsTitle}} {{resultsFirstName}} {{resultsLastName}}"
-                      },
-                      {
-                        "value": "{{title}} {{firstName}} {{lastName}}"
+                        "value": "{{resultsTitle or title}} {{resultsFirstName or firstName}} {{resultsLastName or lastName}}"
                       }
                     ]
                   }
@@ -1579,11 +1553,7 @@
                       "condition": "kitResultsConfirmationYes",
                       "value": "/kit-address-results-confirm"
                     },
-                    {
-                      "condition": "resultAddressIncorrect",
-                      "value": "/gas-test-kit-result-address-postcode"
-                    },
-                    { "value": "/kit-details" }
+                    { "value": "/gas-test-kit-result-address-postcode" }
                   ],
                   "value": {
                     "name": "displayResultAddress",
@@ -1594,10 +1564,8 @@
                         "value": "{{kitAddress_fullSelectedAddress}}"
                       },
                       {
-                        "condition": "resultAddressIncorrect",
-                        "value": "{{resultAddress_fullSelectedAddress}}"
-                      },
-                      { "value": "{{propertyAddress_fullSelectedAddress}}" }
+                        "value": "{{resultAddress_fullSelectedAddress or propertyAddress_fullSelectedAddress}}"
+                      }
                     ]
                   }
                 }
@@ -1889,6 +1857,24 @@
             },
             "operator": "is",
             "value": { "type": "Value", "value": "false", "display": "false" }
+          }
+        ]
+      }
+    },
+    {
+      "displayName": "Delivery Address Correct",
+      "name": "kitAddressCorrect",
+      "value": {
+        "name": "kitAddressCorrect",
+        "conditions": [
+          {
+            "field": {
+              "name": "kitAddressConfirmation",
+              "type": "YesNoField",
+              "display": "Is this the address you want the kit delivered to?"
+            },
+            "operator": "is",
+            "value": { "type": "Value", "value": "true", "display": "true" }
           }
         ]
       }
