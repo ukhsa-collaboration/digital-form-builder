@@ -59,7 +59,7 @@ export async function runHook(
   const result = await hook(request, {
     state,
     model: context.model,
-    event: context.event,
+    ...(context.event !== undefined ? { event: context.event } : {}),
   });
 
   request.logger.trace([
