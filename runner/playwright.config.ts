@@ -29,8 +29,8 @@ export default defineConfig({
     url: `http://localhost:${PORT}/health-check`,
     timeout: 60_000,
     reuseExistingServer: !isCI,
-    stdout: "pipe",
-    stderr: "pipe",
+    stdout: isCI ? "ignore" : "pipe",
+    stderr: isCI ? "ignore" : "pipe",
     env: {
       ...process.env,
       NODE_ENV: "test",
