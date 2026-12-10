@@ -1,5 +1,5 @@
 import { PageControllerBase } from "./PageControllerBase";
-import { normalizeUrlPath } from "../helpers";
+import { getReturnUrl, normalizeUrlPath, redirectTo } from "../helpers";
 import { ControllerError } from "server/plugins/engine/errors";
 import type { HapiRequest, HapiResponseToolkit } from "server/types";
 import type { PrefillEvent, PrefillPatch } from "server/services/hooks/types";
@@ -50,11 +50,16 @@ export class PrefillPageController extends PageControllerBase {
     const render = super.makeGetRouteHandler();
 
     return async (request: HapiRequest, h: HapiResponseToolkit) =>
-      (await this.redirectIfCompleted(request, h)) ?? render(request, h);
+      (await this.skipForChangeLink(request, h)) ??
+      (await this.redirectIfCompleted(request, h)) ??
+      render(request, h);
   }
 
   makePostRouteHandler() {
     return async (request: HapiRequest, h: HapiResponseToolkit) => {
+      const changeLinkRedirect = await this.skipForChangeLink(request, h);
+      if (changeLinkRedirect) return changeLinkRedirect;
+
       const completedRedirect = await this.redirectIfCompleted(request, h);
       if (completedRedirect) return completedRedirect;
 
@@ -108,6 +113,26 @@ export class PrefillPageController extends PageControllerBase {
 
   private completedPages(state: HookState): CompletedPrefillPages {
     return state[COMPLETED_PREFILL_PAGES_KEY] ?? {};
+  }
+
+  /**
+   * Prefill pages belong to the main journey only. A request carrying
+   * `returnUrl` comes from a summary page "Change" link, so move straight on
+   * to the next page (keeping `returnUrl`) without showing or running it.
+   */
+  private async skipForChangeLink(
+    request: HapiRequest,
+    h: HapiResponseToolkit
+  ) {
+    if (!getReturnUrl(request)) return undefined;
+
+    const { cacheService } = request.services([]);
+    const state = await cacheService.getState(request);
+    const nextUrl = this.getNext(
+      this.getConditionEvaluationContext(this.model, state)
+    );
+
+    return redirectTo(request, h, nextUrl);
   }
 
   private async redirectIfCompleted(

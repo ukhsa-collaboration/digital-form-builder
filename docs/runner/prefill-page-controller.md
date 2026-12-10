@@ -65,6 +65,12 @@ A completed page is never shown again; both GET and POST redirect:
 This avoids a redirect loop when stepping back through the journey. The logic is in
 `resolveCompletedRedirect`.
 
+### Change links
+
+Prefill pages are never visited from a summary page "Change" link. A GET or POST carrying a
+`returnUrl` query param is redirected straight to the next page (keeping `returnUrl`), without
+rendering the page or running the hook.
+
 ## Gotchas
 
 - Because the page is removed from `progress`, a user cannot change their answer by going back to

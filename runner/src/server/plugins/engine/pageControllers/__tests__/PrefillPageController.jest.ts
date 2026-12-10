@@ -201,6 +201,31 @@ describe("PrefillPageController", () => {
       expect(run).not.toHaveBeenCalled();
     });
   });
+
+  describe("change links (returnUrl set)", () => {
+    test.each(["GET", "POST"])(
+      "%s skips the page, keeps returnUrl and does not run the hook",
+      async (method) => {
+        const { controller, request, h, run, getState } = setup({
+          state: { progress: [before] },
+          payload: { sameAddress: "true" },
+        });
+        request.query = { returnUrl: `/${basePath}/summary` };
+
+        const handler =
+          method === "GET"
+            ? controller.makeGetRouteHandler()
+            : controller.makePostRouteHandler();
+        const response = await handler(request, h);
+
+        expect(response).toEqual({
+          redirectedTo: `${after}?returnUrl=%2F${basePath}%2Fsummary`,
+        });
+        expect(run).not.toHaveBeenCalled();
+        expect(getState().completedPrefillPages).toBeUndefined();
+      }
+    );
+  });
 });
 
 describe("resolveCompletedRedirect", () => {
