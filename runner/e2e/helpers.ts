@@ -49,6 +49,10 @@ export async function lookupAndConfirmAddress(
   await expect(page.locator(".govuk-error-summary")).toHaveCount(0);
   await expect(page).toHaveURL(/address-confirm/); // adjust to the real results path
 
+  await expect(
+    page.getByRole("group", { name: "Is this the correct address?" }).first()
+  ).toBeVisible();
+
   await answerYesNoAndContinue(page, "Is this the correct address?", "Yes");
 }
 

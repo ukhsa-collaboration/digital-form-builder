@@ -17,7 +17,11 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     trace: "on-first-retry",
     screenshot: "only-on-failure",
+    actionTimeout: isCI ? 15_000 : 0, // clicks, fills, check()
+    navigationTimeout: 30_000, // goto / navigations
   },
+  expect: { timeout: isCI ? 15_000 : 5_000 }, // default for every expect(...)
+  timeout: 30_000, // per-test limit (default 30s)
   projects: [
     {
       name: "chromium",
@@ -27,7 +31,7 @@ export default defineConfig({
   webServer: {
     command: "./bin/e2e-server",
     url: `http://localhost:${PORT}/health-check`,
-    timeout: 60_000,
+    timeout: 60_000, // wait up to 60s for the server to start
     reuseExistingServer: !isCI,
     stdout: isCI ? "ignore" : "pipe",
     stderr: isCI ? "ignore" : "pipe",
