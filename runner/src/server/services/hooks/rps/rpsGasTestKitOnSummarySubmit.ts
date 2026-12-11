@@ -5,14 +5,27 @@ import { FeesModel } from "server/plugins/engine/models/submission";
 import { Hook } from "../types";
 import { StoreGtkData } from "@xgovformbuilder/model";
 
-const toAddressDetails = (address?: {
-  address?: string;
-  postcode?: string;
-}) => ({
+const toAddressDetails = (
+  address?: { address?: string; postcode?: string } | null
+) => ({
   fullAddress: address?.address ?? "",
   postcode: address?.postcode ?? "",
   udprn: "00000000",
 });
+
+// Cached state can hold nulls or empty objects (e.g. from Redis), so an address
+// without a usable address line is treated as not selected.
+const selectedAddress = (
+  state: Record<string, unknown>,
+  addressType: string
+) => {
+  const address = resolveSelectedAddress(state, addressType);
+  return typeof address?.address === "string" && address.address !== ""
+    ? address
+    : undefined;
+};
+
+const isMissing = (value: unknown) => value === undefined || value === null;
 
 /**
  * The hook for the on submit event within the headless summary page
@@ -58,49 +71,51 @@ export const rpsGasTestKitOnSummarySubmit: Hook<void> = async (
     lastName: state["lastName"],
   };
 
-  const measurementAddress = resolveSelectedAddress(state, "propertyAddress");
+  const measurementAddress = selectedAddress(state, "propertyAddress");
 
   const kitSameAsProperty = state["kitAddressConfirmation"] === true;
   const resultsSameAsProperty = state["resultAddressConfirmation"] === true;
   const resultsSameAsKit = state["kitResultsConfirmation"] === true;
 
-  const kitRecipient: StoreGtkData["kitRecipient"] = kitSameAsProperty
-    ? customerRecipentDetails
-    : {
-        title: state["kitTitle"],
-        firstName: state["kitFirstName"],
-        lastName: state["kitLastName"],
-      };
+  const recipientFromState = (prefix: "kit" | "results") => ({
+    title: state[`${prefix}Title`],
+    firstName: state[`${prefix}FirstName`],
+    lastName: state[`${prefix}LastName`],
+  });
 
-  const kitRecipientAddress = kitSameAsProperty
-    ? measurementAddress
-    : resolveSelectedAddress(state, "kitAddress");
+  // The prefill page copies the customer's name and the measurement address
+  // into the kit and result recipient on "yes", so those copies may since have
+  // been edited on the summary page. The fallbacks cover sessions saved before
+  // the copy existed.
+  const kitRecipient: StoreGtkData["kitRecipient"] =
+    kitSameAsProperty && isMissing(state["kitFirstName"])
+      ? customerRecipentDetails
+      : recipientFromState("kit");
 
-  const resultsUseKit = kitSameAsProperty
-    ? resultsSameAsProperty
-    : resultsSameAsKit;
+  const kitRecipientAddress =
+    selectedAddress(state, "kitAddress") ??
+    (kitSameAsProperty ? measurementAddress : undefined);
 
-  // When the kit goes to a different address but results should still go to the
-  // measurement address, the kit-address-results-confirm page is never shown
-  // (the form routes directly to /summary), so kitResultsConfirmation is never
-  // set. We must check resultsSameAsProperty independently of kitSameAsProperty.
-  const resultsUseMeasurement = !kitSameAsProperty && resultsSameAsProperty;
+  const resultsFollowKit = !kitSameAsProperty && resultsSameAsKit;
 
-  const resultsRecipient: StoreGtkData["resultsRecipient"] = resultsUseKit
-    ? kitRecipient
-    : resultsUseMeasurement
-    ? customerRecipentDetails
-    : {
-        title: state["resultsTitle"],
-        firstName: state["resultsFirstName"],
-        lastName: state["resultsLastName"],
-      };
+  // Results fields are set by a prefill copy or by the user. The fallbacks
+  // cover sessions saved before the copy existed.
+  const resultsRecipient = ((): StoreGtkData["resultsRecipient"] => {
+    if (!isMissing(state["resultsFirstName"])) {
+      return recipientFromState("results");
+    }
+    if (resultsFollowKit) return kitRecipient;
+    if (resultsSameAsProperty) return customerRecipentDetails;
+    return recipientFromState("results");
+  })();
 
-  const resultsRecipientAddress = resultsUseKit
-    ? kitRecipientAddress
-    : resultsUseMeasurement
-    ? measurementAddress
-    : resolveSelectedAddress(state, "resultAddress");
+  const resultsRecipientAddress = (() => {
+    const own = selectedAddress(state, "resultAddress");
+    if (own) return own;
+    if (resultsFollowKit) return kitRecipientAddress;
+    if (resultsSameAsProperty) return measurementAddress;
+    return undefined;
+  })();
 
   const uuid = getOrCreateCorrelationId(request);
 

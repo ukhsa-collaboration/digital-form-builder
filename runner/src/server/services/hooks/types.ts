@@ -5,9 +5,14 @@ export type HookState = Record<string, any>;
 
 export type HookModel = FormModel;
 
-export interface HookContext<TState extends HookState = HookState> {
+export interface HookContext<
+  TState extends HookState = HookState,
+  TEvent = undefined
+> {
   model: HookModel;
   state: TState;
+  /** Describes what triggered the hook, for hooks that act as reducers. */
+  event?: TEvent;
 }
 
 /**
@@ -21,7 +26,26 @@ export interface HookContext<TState extends HookState = HookState> {
  * using its own tools. A failing hook should throw (e.g. `ControllerError`),
  * which is handled generically by the request lifecycle.
  */
-export type Hook<TReturn = void, TState extends HookState = HookState> = (
+export type Hook<
+  TReturn = void,
+  TState extends HookState = HookState,
+  TEvent = undefined
+> = (
   request: HapiRequest,
-  context: HookContext<TState>
+  context: HookContext<TState, TEvent>
 ) => Promise<TReturn>;
+
+/** Sent to the `PrefillPageController.onPost` hook once the page's answers are saved. */
+export type PrefillEvent = {
+  readonly type: "submitted";
+  readonly pagePath: string;
+};
+
+/** State keys to merge into the session. */
+export type PrefillPatch = Readonly<Record<string, unknown>>;
+
+/**
+ * A reducer: given the saved state and a {@link PrefillEvent}, returns the
+ * patch to merge. It must not mutate `state`.
+ */
+export type PrefillHook = Hook<PrefillPatch, HookState, PrefillEvent>;

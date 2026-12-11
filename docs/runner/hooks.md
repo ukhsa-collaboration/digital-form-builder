@@ -59,6 +59,7 @@ something the dispatcher enforces — it is just the lookup key the call site pa
 | `HeadlessSummaryPageController.onBeforeSubmit` | After the gathered state passes the form's filtered schema, before a reference is generated or the summary is marked complete |
 | `HeadlessSummaryPageController.onSubmit`       | After the summary is marked complete, before payment is considered                                                            |
 | `HeadlessSummaryPageController.onAfterSubmit`  | Immediately after `onSubmit`, before payment is considered                                                                    |
+| `PrefillPageController.onPost`                 | After a [prefill page](./prefill-page-controller.md)'s answers are saved; returns state to merge                              |
 | `TrustPaymentsService.onValidPayment`          | When Trust Payments redirects back and the redirect verifies                                                                  |
 | `TrustPaymentsService.onInvalidPayment`        | When Trust Payments redirects back and the redirect fails verification, before the `ControllerError` is thrown                |
 

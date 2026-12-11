@@ -1,5 +1,6 @@
 import { rpsGasTestKitOnSummarySubmit } from "./rps/rpsGasTestKitOnSummarySubmit";
 import { rpsGetBillingInformation } from "./rps/rpsGetBillingInformation";
+import { rpsGtkPrefillPageOnPost } from "./rps/rpsGtkPrefillPageOnPost";
 import { rpsRiskReportOnAddressSelection } from "./rps/rpsRiskReportOnAddressSelection";
 import { rpsRiskReportOnSummarySubmit } from "./rps/rpsRiskReportOnSummarySubmit";
 
@@ -23,6 +24,7 @@ export const hookRegistry = {
   rpsRiskReportOnSummarySubmit,
   rpsRiskReportOnAddressSelection,
   rpsGetBillingInformation,
+  rpsGtkPrefillPageOnPost,
 } as const;
 
 export type HookRegistryEntries = typeof hookRegistry;

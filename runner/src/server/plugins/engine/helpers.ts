@@ -53,7 +53,26 @@ export function proceed(
  * query param that already tells us where the user came from - trust it for
  * the back link the same way `proceed` trusts it for forward navigation,
  * rather than relying on the generic progress history.
+ *
+ * Returns the previous page in the same change journey if it exists, otherwise undefined.
  */
+function previousPageInSameChangeJourney(
+  progress: string[],
+  currentPath: string,
+  returnUrl: string
+): string | undefined {
+  const firstVisit = progress.indexOf(currentPath);
+  const previous = firstVisit > 0 ? progress[firstVisit - 1] : undefined;
+
+  if (!previous) return undefined;
+
+  const previousReturnUrl = new URLSearchParams(
+    previous.split("?")[1] ?? ""
+  ).get("returnUrl");
+
+  return previousReturnUrl === returnUrl ? previous : undefined;
+}
+
 export function getBackLink(
   request: HapiRequest,
   progress: string[],
@@ -62,7 +81,15 @@ export function getBackLink(
   const returnUrl = request.query.returnUrl;
 
   if (typeof returnUrl === "string" && isSafeInternalUrl(returnUrl)) {
-    return returnUrl;
+    return (
+      (request.path &&
+        previousPageInSameChangeJourney(
+          progress.map(normalizeUrlPath),
+          normalizeUrlPath(`${request.path}${request.url.search}`),
+          returnUrl
+        )) ||
+      returnUrl
+    );
   }
 
   if (!request.path) {

@@ -28,6 +28,7 @@ import { SelectAnAddressPageController } from "./SelectAnAddressPageController";
 import { DeliveryAddressSameAsReportPageController } from "./DeliveryAddressSameAsReportPageController";
 import { ManualAddressPageController } from "./ManualAddressPageController";
 import { HeadlessSummaryPageController } from "./HeadlessSummaryPageController";
+import { PrefillPageController } from "./PrefillPageController";
 
 const PageControllers = {
   DobPageController,
@@ -56,6 +57,7 @@ const PageControllers = {
   DeliveryAddressSameAsReportPageController,
   ManualAddressPageController,
   HeadlessSummaryPageController,
+  PrefillPageController,
 };
 
 export const controllerNameFromPath = (filePath: string) => {

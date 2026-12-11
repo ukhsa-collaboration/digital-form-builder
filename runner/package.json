@@ -26,9 +26,9 @@
     "a11y": "node test/audit/components && node lighthouse",
     "symlink-env": "./bin/symlink-config",
     "type-check": "tsc --noEmit",
-    "build:e2e": "yarn babel-build",
+    "build:e2e": "yarn build",
     "test:e2e": "yarn build:e2e && playwright test",
-    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:ui": "yarn build:e2e && playwright test --ui",
     "generate-docs": "typedoc src --tsconfig tsconfig.json --out ../docs/runner/typedoc --exclude '**/*+(index|.test|.jest).ts'"
   },
   "repository": {

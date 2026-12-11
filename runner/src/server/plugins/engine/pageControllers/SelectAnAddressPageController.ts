@@ -12,6 +12,7 @@ import { Address } from "src/server/services/addressLookupService";
 import { FormData, FormSubmissionErrors, FormSubmissionState } from "../types";
 import { FormComponent } from "../components/FormComponent";
 import { isPlainObject } from "server/utils/object";
+import { redirectTo } from "../helpers";
 
 type FormSubmission = {
   addressType: AddressType;
@@ -85,6 +86,30 @@ export class SelectAnAddressPageController extends PageControllerBase {
         this.pageAddressType
       );
     }
+  }
+
+  /**
+   * Overrides the default GET route handler to ensure that a confirm page is only displayed if there is a matched address.
+   * If the user navigates back to the confirm page without a matched address, they are redirected to the start of the postcode lookup journey.
+   */
+  makeGetRouteHandler() {
+    const render = super.makeGetRouteHandler();
+    const changePath: string | undefined = this.pageDef.options?.changePath;
+    const isConfirmPage = this.components.items.some(
+      (c) =>
+        "name" in c && c.name === `${this.pageAddressType}_isCorrectAddress`
+    );
+
+    return async (request: HapiRequest, h: HapiResponseToolkit) => {
+      if (!changePath || !isConfirmPage) return render(request, h);
+
+      const { cacheService } = request.services([]);
+      const state = await cacheService.getState(request);
+
+      return state?.[`${this.pageAddressType}_matchedAddress`]
+        ? render(request, h)
+        : redirectTo(request, h, `/${this.model.basePath}${changePath}`);
+    };
   }
 
   async onMakeGetRouteHandler(request: HapiRequest) {

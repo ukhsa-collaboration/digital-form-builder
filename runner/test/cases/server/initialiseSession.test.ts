@@ -1,6 +1,5 @@
 import * as Code from "@hapi/code";
 import * as Lab from "@hapi/lab";
-import FormData from "form-data";
 import createServer from "src/server";
 
 const { expect } = Code;
@@ -23,12 +22,11 @@ suite("initialiseSession plugin", () => {
     await server.stop();
   });
 
+  // server.info.uri uses the machine hostname, which may not resolve locally
+  const url = (path: string) => `http://localhost:${server.info.port}${path}`;
+
   test("POST /session/{formId} is not registered", async () => {
-    // Real HTTP request rather than server.inject: the request now falls
-    // through to the engine's POST /{id}/{path*} route, and a JSON body only
-    // reaches its file prehandlers on a real request stream, not shot's
-    // simulated one
-    const res = await fetch(`${server.info.uri}/session/basic-v0`, {
+    const res = await fetch(url("/session/basic-v0"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -42,36 +40,29 @@ suite("initialiseSession plugin", () => {
 
   test("POST /session/{formId} with a file upload returns 404", async () => {
     const form = new FormData();
-    form.append("file1", Buffer.from("an image.."), {
-      filename: "file.png",
-      contentType: "image/png",
-    });
+    form.append(
+      "file1",
+      new Blob(["an image.."], { type: "image/png" }),
+      "file.png"
+    );
 
-    const res = await server.inject({
+    const res = await fetch(url("/session/basic-v0"), {
       method: "POST",
-      url: "/session/basic-v0",
-      headers: form.getHeaders(),
-      payload: form.getBuffer(),
+      body: form,
     });
 
-    expect(res.statusCode).to.equal(404);
+    expect(res.status).to.equal(404);
   });
 
   test("GET /session/{token} is not registered", async () => {
-    const res = await server.inject({
-      method: "GET",
-      url: "/session/eyJhbGciOiJIUzUxMiJ9.e30.sig",
-    });
+    const res = await fetch(url("/session/eyJhbGciOiJIUzUxMiJ9.e30.sig"));
 
-    expect(res.statusCode).to.equal(404);
+    expect(res.status).to.equal(404);
   });
 
   test("POST /session/keep-alive still works", async () => {
-    const res = await server.inject({
-      method: "POST",
-      url: "/session/keep-alive",
-    });
+    const res = await fetch(url("/session/keep-alive"), { method: "POST" });
 
-    expect(res.statusCode).to.equal(204);
+    expect(res.status).to.equal(204);
   });
 });

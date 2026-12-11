@@ -369,7 +369,7 @@ describe("rpsGasTestKitOnSummarySubmit", () => {
     );
   });
 
-  it("overrides any stale separately-entered kit/results addresses when both are confirmed as the same as the measurement address", async () => {
+  it("prefers the kit/results addresses held in state over the measurement address when both are confirmed as the same", async () => {
     const { request, storeGtkStub } = buildRequest();
     const context: any = {
       model,
@@ -377,8 +377,8 @@ describe("rpsGasTestKitOnSummarySubmit", () => {
         ...baseState,
         kitAddressConfirmation: true,
         resultAddressConfirmation: true,
-        // Leftover state from a previous journey through the form, where the
-        // kit and results addresses were entered separately and differed.
+        // The prefill page copies the measurement address into these on "yes",
+        // and the user may then edit them on the summary page.
         kitAddress_selectedAddress: kitAddress,
         resultAddress_selectedAddress: resultAddress,
       },
@@ -388,14 +388,8 @@ describe("rpsGasTestKitOnSummarySubmit", () => {
 
     const body = getPostedBody(storeGtkStub);
 
-    expect(body.kitRecipientAddress).to.equal(
-      toAddressDetails(measurementAddress)
-    );
+    expect(body.kitRecipientAddress).to.equal(toAddressDetails(kitAddress));
     expect(body.resultsRecipientAddress).to.equal(
-      toAddressDetails(measurementAddress)
-    );
-    expect(body.resultsRecipientAddress).to.equal(body.kitRecipientAddress);
-    expect(body.resultsRecipientAddress).to.not.equal(
       toAddressDetails(resultAddress)
     );
   });
