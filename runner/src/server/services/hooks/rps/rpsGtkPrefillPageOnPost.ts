@@ -17,9 +17,9 @@ const copyAddress = (
   to: string
 ): PrefillPatch =>
   Object.fromEntries(
-    ADDRESS_SUFFIXES.filter(
-      (suffix) => state[`${from}${suffix}`] !== undefined
-    ).map((suffix) => [`${to}${suffix}`, state[`${from}${suffix}`]])
+    ADDRESS_SUFFIXES.filter((suffix) => state[`${from}${suffix}`] != null).map(
+      (suffix) => [`${to}${suffix}`, state[`${from}${suffix}`]]
+    )
   );
 
 const RECIPIENT_FIELDS = [

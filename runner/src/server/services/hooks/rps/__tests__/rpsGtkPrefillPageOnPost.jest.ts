@@ -24,6 +24,18 @@ describe("rpsGtkPrefillPageOnPost", () => {
     });
   });
 
+  test("skips null address keys and returns no address keys when nothing was selected", async () => {
+    const patch = await run({
+      propertyAddress_selectedAddress: null,
+      propertyAddress_matchedAddress: null,
+      kitAddressConfirmation: true,
+    });
+
+    expect(Object.keys(patch).filter((k) => k.includes("Address_"))).toEqual(
+      []
+    );
+  });
+
   test("copies to the result address independently of the kit address", async () => {
     const patch = await run({ ...property, resultAddressConfirmation: true });
 

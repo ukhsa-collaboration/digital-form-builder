@@ -33,6 +33,31 @@ const submit = async (state: Record<string, any>) => {
 describe("rpsGasTestKitOnSummarySubmit addresses", () => {
   const property = { propertyAddress_selectedAddress: address("1 Property") };
 
+  test("treats null or empty-object addresses as unselected and uses the fallback", async () => {
+    const data = await submit({
+      ...property,
+      kitAddressConfirmation: true,
+      resultAddressConfirmation: true,
+      kitAddress_selectedAddress: {},
+      resultAddress_selectedAddress: null,
+      kitFirstName: null,
+      resultsFirstName: null,
+    });
+
+    expect(data.kitRecipientAddress.fullAddress).toBe("1 Property");
+    expect(data.resultsRecipientAddress.fullAddress).toBe("1 Property");
+  });
+
+  test("sends empty address details when nothing is selected", async () => {
+    const data = await submit({ propertyAddress_selectedAddress: null });
+
+    expect(data.measurementAddress).toEqual({
+      fullAddress: "",
+      postcode: "",
+      udprn: "00000000",
+    });
+  });
+
   test("sends the edited copy, not the measurement address, after a prefill", async () => {
     const data = await submit({
       ...property,

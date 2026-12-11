@@ -44,8 +44,9 @@ Additional documentation such as ADRs and features can be found in [docs](./docs
 
 1. Run the following command to copy the example environment variable file for the project
 
-   ```bash
+   ```sh
    cp .env.example .env
+   cp .env.example .env.test
    ```
 
 **Always run scripts from the root directory.**

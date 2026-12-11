@@ -5,14 +5,27 @@ import { FeesModel } from "server/plugins/engine/models/submission";
 import { Hook } from "../types";
 import { StoreGtkData } from "@xgovformbuilder/model";
 
-const toAddressDetails = (address?: {
-  address?: string;
-  postcode?: string;
-}) => ({
+const toAddressDetails = (
+  address?: { address?: string; postcode?: string } | null
+) => ({
   fullAddress: address?.address ?? "",
   postcode: address?.postcode ?? "",
   udprn: "00000000",
 });
+
+// Cached state can hold nulls or empty objects (e.g. from Redis), so an address
+// without a usable address line is treated as not selected.
+const selectedAddress = (
+  state: Record<string, unknown>,
+  addressType: string
+) => {
+  const address = resolveSelectedAddress(state, addressType);
+  return typeof address?.address === "string" && address.address !== ""
+    ? address
+    : undefined;
+};
+
+const isMissing = (value: unknown) => value === undefined || value === null;
 
 /**
  * The hook for the on submit event within the headless summary page
@@ -58,7 +71,7 @@ export const rpsGasTestKitOnSummarySubmit: Hook<void> = async (
     lastName: state["lastName"],
   };
 
-  const measurementAddress = resolveSelectedAddress(state, "propertyAddress");
+  const measurementAddress = selectedAddress(state, "propertyAddress");
 
   const kitSameAsProperty = state["kitAddressConfirmation"] === true;
   const resultsSameAsProperty = state["resultAddressConfirmation"] === true;
@@ -75,34 +88,34 @@ export const rpsGasTestKitOnSummarySubmit: Hook<void> = async (
   // been edited on the summary page. The fallbacks cover sessions saved before
   // the copy existed.
   const kitRecipient: StoreGtkData["kitRecipient"] =
-    kitSameAsProperty && state["kitFirstName"] === undefined
+    kitSameAsProperty && isMissing(state["kitFirstName"])
       ? customerRecipentDetails
       : recipientFromState("kit");
 
   const kitRecipientAddress =
-    resolveSelectedAddress(state, "kitAddress") ??
+    selectedAddress(state, "kitAddress") ??
     (kitSameAsProperty ? measurementAddress : undefined);
 
   const resultsFollowKit = !kitSameAsProperty && resultsSameAsKit;
 
   // Results fields are set by a prefill copy or by the user. The fallbacks
   // cover sessions saved before the copy existed.
-  const resultsRecipient: StoreGtkData["resultsRecipient"] =
-    state["resultsFirstName"] !== undefined
-      ? recipientFromState("results")
-      : resultsFollowKit
-      ? kitRecipient
-      : resultsSameAsProperty
-      ? customerRecipentDetails
-      : recipientFromState("results");
+  const resultsRecipient = ((): StoreGtkData["resultsRecipient"] => {
+    if (!isMissing(state["resultsFirstName"])) {
+      return recipientFromState("results");
+    }
+    if (resultsFollowKit) return kitRecipient;
+    if (resultsSameAsProperty) return customerRecipentDetails;
+    return recipientFromState("results");
+  })();
 
-  const resultsRecipientAddress =
-    resolveSelectedAddress(state, "resultAddress") ??
-    (resultsFollowKit
-      ? kitRecipientAddress
-      : resultsSameAsProperty
-      ? measurementAddress
-      : undefined);
+  const resultsRecipientAddress = (() => {
+    const own = selectedAddress(state, "resultAddress");
+    if (own) return own;
+    if (resultsFollowKit) return kitRecipientAddress;
+    if (resultsSameAsProperty) return measurementAddress;
+    return undefined;
+  })();
 
   const uuid = getOrCreateCorrelationId(request);
 
