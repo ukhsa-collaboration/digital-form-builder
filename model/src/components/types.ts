@@ -309,8 +309,18 @@ export interface DateTimeFieldComponent extends DateFieldBase {
 export interface DatePartsFieldFieldComponent extends DateFieldBase {
   type: "DatePartsField";
 }
+
+export type ContactDetailsField =
+  | "mobile_number"
+  | "landline_number"
+  | "email_address";
+
 export interface ContactDetailsCollectionComponent extends DateFieldBase {
   type: "ContactDetailsCollection";
+  options: DateFieldBase["options"] & {
+    requireAnyOf?: ContactDetailsField[];
+    requireAllOf?: ContactDetailsField[];
+  };
 }
 
 export interface MonthYearFieldComponent extends DateFieldBase {
