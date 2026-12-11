@@ -307,6 +307,9 @@ export class RepeatedMultiFieldPageController extends PageController {
     const yesNoSummaryQuestion =
       this.options.summaryDisplayMode?.yesNoSummaryQuestion;
 
+    const yesNoSummaryQuestion = (this.options?.summaryDisplayMode as any)
+      ?.yesNoSummaryQuestion;
+
     return {
       ...baseViewModel,
       pageTitle: separatePageTitle
