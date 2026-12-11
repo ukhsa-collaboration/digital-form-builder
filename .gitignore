@@ -14,6 +14,7 @@ npm-debug.log
 # Environment variables
 **/.env
 **/.env.local
+**/.env.test
 **/.env_mysql
 
 # Build output

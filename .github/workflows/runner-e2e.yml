@@ -39,6 +39,9 @@ jobs:
       - name: Install Playwright browsers
         run: yarn runner playwright install --with-deps chromium
 
+      - name: Copy e2e test dummy environment variables
+        run: cp .env.example .env.test
+
       - name: Run e2e tests
         run: yarn runner test:e2e
 
