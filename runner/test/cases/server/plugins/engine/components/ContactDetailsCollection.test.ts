@@ -78,9 +78,6 @@ suite("ContactDetailsCollection", () => {
         abortEarly: false,
       });
 
-      console.log(scenario.title);
-      console.dir(result.error, { depth: null });
-
       expect(
         result.error?.details.map(({ path, message }) => ({ path, message }))
       ).to.equal([{ path: [scenario.name], message: scenario.message }]);
@@ -118,9 +115,6 @@ suite("ContactDetailsCollection", () => {
       const result = collection.formSchema.validate(scenario.payload, {
         abortEarly: false,
       });
-
-      console.log(scenario.title);
-      console.dir(result.error, { depth: null });
 
       expect(result.error).to.be.undefined();
     });
