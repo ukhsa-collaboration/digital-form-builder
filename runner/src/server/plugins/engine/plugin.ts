@@ -11,9 +11,10 @@ import { FormModel } from "./models";
 import * as exit from "./pluginHandlers/exit";
 import {
   getFiles,
-  handleUpload,
+  secureHandleUpload,
   validateContentTypes,
 } from "./pluginHandlers/files/prehandlers";
+import { getPrePopParams } from "./pluginHandlers/prePopParams";
 import { FormPayload } from "./types";
 
 configure([
@@ -257,6 +258,7 @@ export const plugin = {
           {
             method: queryParamPreHandler,
           },
+          { method: getPrePopParams, assign: "prePopParams" },
         ],
       },
       handler: (request: HapiRequest, h: HapiResponseToolkit) => {
@@ -345,7 +347,8 @@ export const plugin = {
         pre: [
           { method: getFiles, assign: "files" },
           { method: validateContentTypes, assign: "validFiles" },
-          { method: handleUpload },
+          { method: secureHandleUpload },
+          { method: getPrePopParams, assign: "prePopParams" },
         ],
         handler: postHandler,
       },
