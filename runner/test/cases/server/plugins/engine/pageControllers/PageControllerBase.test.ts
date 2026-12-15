@@ -81,6 +81,47 @@ suite("PageControllerBase", () => {
     });
   });
 
+  test("links contact details group errors to the visible error message", () => {
+    const page = new PageControllerBase(
+      new FormModel(
+        {
+          pages: [],
+          startPage: "/start",
+          sections: [],
+          lists: [],
+          conditions: [],
+        },
+        {}
+      ),
+      {
+        path: "/contact",
+        components: [
+          {
+            type: "ContactDetailsCollection",
+            name: "contact_details",
+            title: "Contact details",
+            options: { required: true },
+          },
+        ],
+      }
+    );
+    const result = page.validateForm({
+      contact_details: "",
+      mobile_number: "",
+      landline_number: "",
+      email_address: "",
+    });
+
+    expect(result.errors?.errorList).to.equal([
+      {
+        path: "contact_details",
+        href: "#contact_details",
+        name: "contact_details",
+        text: "Enter a mobile number or email address so we can contact you",
+      },
+    ]);
+  });
+
   suite("proceed", () => {
     const mockH = { redirect: (path: string) => path };
     const requestWithReturnUrl = {
