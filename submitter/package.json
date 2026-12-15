@@ -17,7 +17,8 @@
     "lint": "yarn eslint .",
     "fix-lint": "yarn bin/run eslint . --fix",
     "test": "jest",
-    "test-cov": "jest --coverage"
+    "test-cov": "jest --coverage",
+    "type-check": "tsc --noEmit"
   },
   "engines": {
     "node": ">=22"
