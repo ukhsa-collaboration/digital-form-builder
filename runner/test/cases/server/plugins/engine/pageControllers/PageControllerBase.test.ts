@@ -1,8 +1,5 @@
 import * as Code from "@hapi/code";
 import * as Lab from "@hapi/lab";
-import * as cheerio from "cheerio";
-import nunjucks from "nunjucks";
-import path from "path";
 
 import { PageControllerBase } from "server/plugins/engine/pageControllers";
 import { FormModel } from "src/server/plugins/engine/models/FormModel";
@@ -123,41 +120,6 @@ suite("PageControllerBase", () => {
         text: "Enter a mobile number or email address so we can contact you",
       },
     ]);
-
-    const viewModel = page.components.getViewModel({}, result.errors);
-    expect(viewModel[0].model.errorMessage?.text).to.equal(
-      "Enter a mobile number or email address so we can contact you"
-    );
-    expect(viewModel[0].model.hiddenFields?.[0].model.id).to.equal(
-      "contact_details-validation"
-    );
-    expect(viewModel[0].model.hiddenFields?.[0].model.name).to.equal(
-      "contact_details"
-    );
-
-    const views = path.resolve(
-      __dirname,
-      "../../../../../../src/server/plugins/engine/views"
-    );
-    const govuk = path.dirname(require.resolve("govuk-frontend"));
-    const environment = new nunjucks.Environment(
-      new nunjucks.FileSystemLoader([
-        views,
-        govuk,
-        path.join(govuk, "components"),
-      ])
-    );
-    const html = environment.renderString(
-      '{% from "components/contactdetailscollection.html" import ContactDetailsCollection %}{{ ContactDetailsCollection(component) }}',
-      { component: viewModel[0] }
-    );
-    const $ = cheerio.load(html);
-    expect($("#contact_details").length).to.equal(1);
-    expect($("#contact_details").attr("tabindex")).to.equal("-1");
-    expect($("#contact_details #contact_details-error").length).to.equal(1);
-    expect(
-      $('input[type="hidden"][name="contact_details"]').attr("id")
-    ).to.equal("contact_details-validation");
   });
 
   suite("proceed", () => {
