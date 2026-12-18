@@ -1,5 +1,9 @@
 # Copilot Instructions
 
+## 🌿 Branching
+
+The main branch of this repository is `v2` (not `main` or `master`). Base new branches and pull requests on `v2`.
+
 ## 🚫 Sensitive Files — Do Not Use for Context
 
 The following files contain sensitive or secret information and must NEVER be used
