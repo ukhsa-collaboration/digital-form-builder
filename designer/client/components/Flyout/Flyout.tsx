@@ -1,6 +1,6 @@
 import React, {
   CSSProperties,
-  ReactChildren,
+  ReactNode,
   useContext,
   useLayoutEffect,
   useState,
@@ -12,14 +12,14 @@ import { i18n } from "../../i18n";
 import "./Flyout.scss";
 
 interface Props {
-  style: string;
+  style?: string;
   width?: string;
   onHide: () => void;
-  closeOnEnter: (e) => void;
-  show: boolean;
-  offset: number;
+  closeOnEnter?: (e) => void;
+  show?: boolean;
+  offset?: number;
   title?: string;
-  children?: ReactChildren;
+  children?: ReactNode;
   NEVER_UNMOUNTS?: boolean;
 }
 

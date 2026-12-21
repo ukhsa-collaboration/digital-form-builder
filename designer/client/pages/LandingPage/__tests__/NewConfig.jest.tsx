@@ -13,9 +13,9 @@ describe("Newconfig", () => {
     let postBodyMatched = false;
     server.use(
       rest.post("/api/new", (req, res, ctx) => {
-        // @ts-ignore
+        const body = req.body as Record<string, any>;
         postBodyMatched =
-          req.body.name === "test-form-a" && req.body.selected.Key === "New";
+          body?.name === "test-form-a" && body?.selected?.Key === "New";
         return res(ctx.json({ id: "somekey", previewUrl: "" }));
       })
     );
@@ -45,7 +45,9 @@ describe("Newconfig", () => {
         return res(ctx.json({ id: "somekey", previewUrl: "" }));
       })
     );
-    render(<NewConfig />, { wrapper: MemoryRouter });
+    render(<NewConfig history={{ push: jest.fn() }} />, {
+      wrapper: MemoryRouter,
+    });
 
     expect(
       await screen.findByText(/Enter a name for your form/i)
@@ -63,7 +65,9 @@ describe("Newconfig", () => {
   });
 
   test("Enter form name error shown correctly", async () => {
-    render(<NewConfig />, { wrapper: MemoryRouter });
+    render(<NewConfig history={{ push: jest.fn() }} />, {
+      wrapper: MemoryRouter,
+    });
 
     expect(
       await screen.findByText(/Enter a name for your form/i)
@@ -82,7 +86,9 @@ describe("Newconfig", () => {
         return res(ctx.json({ id: "somekey", previewUrl: "" }));
       })
     );
-    render(<NewConfig />, { wrapper: MemoryRouter });
+    render(<NewConfig history={{ push: jest.fn() }} />, {
+      wrapper: MemoryRouter,
+    });
 
     expect(
       await screen.findByText(/Enter a name for your form/i)

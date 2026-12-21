@@ -1,12 +1,9 @@
 import { isEmpty } from "../helpers";
 
 test("isEmpty returns the correct value", () => {
-  // @ts-ignore
-  expect(isEmpty(1)).toBeFalsy();
-  // @ts-ignore
-  expect(isEmpty(0)).toBeFalsy();
-  // @ts-ignore
-  expect(isEmpty(-0)).toBeFalsy();
+  expect(isEmpty(1 as any)).toBeFalsy();
+  expect(isEmpty(0 as any)).toBeFalsy();
+  expect(isEmpty(-0 as any)).toBeFalsy();
   expect(isEmpty("boop")).toBeFalsy();
 
   expect(isEmpty("")).toBeTruthy();

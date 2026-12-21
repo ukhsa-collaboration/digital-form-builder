@@ -21,12 +21,19 @@ import { ComponentContext } from "../../reducers/component/componentReducer";
 import "./ComponentCreate.scss";
 import { addComponent } from "../../data/component";
 import logger from "../../plugins/logger";
-function useComponentCreate(props) {
+
+type ComponentCreateProps = {
+  page: Pick<Page, "path">;
+  toggleAddComponent?: () => void;
+  renderInForm?: boolean;
+};
+
+function useComponentCreate(props: ComponentCreateProps) {
   const [renderTypeEdit, setRenderTypeEdit] = useState<boolean>(false);
   const { data, save } = useContext(DataContext);
   const { state, dispatch } = useContext(ComponentContext);
   const { selectedComponent, errors = {}, hasValidated } = state;
-  const { page, toggleAddComponent = () => {} } = props;
+  const { page, toggleAddComponent } = props;
 
   const [isSaving, setIsSaving] = useState(false);
   const hasErrors = hasValidationErrors(errors);
@@ -82,12 +89,15 @@ function useComponentCreate(props) {
     const { selectedComponent } = state;
     const updatedData = addComponent(
       data,
-      (page as Page).path,
-      selectedComponent
+      page.path,
+      // validation has passed, so the draft component is complete
+      selectedComponent as ComponentDef
     );
 
     await save(updatedData);
-    toggleAddComponent();
+    if (toggleAddComponent) {
+      toggleAddComponent();
+    }
   };
 
   const handleTypeChange = (component: ComponentDef) => {
@@ -116,7 +126,7 @@ function useComponentCreate(props) {
   };
 }
 
-export function ComponentCreate(props) {
+export function ComponentCreate(props: ComponentCreateProps) {
   const {
     handleSubmit,
     handleTypeChange,

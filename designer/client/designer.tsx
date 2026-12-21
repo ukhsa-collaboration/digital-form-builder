@@ -8,6 +8,8 @@ import { DesignerApi } from "./api/designerApi";
 import { i18n } from "./i18n";
 import { Prompt } from "react-router-dom";
 
+type DownloadedAt = string | undefined;
+
 interface Props {
   match?: any;
   location?: any;
@@ -16,18 +18,19 @@ interface Props {
 
 interface State {
   id?: any;
-  flyoutCount?: number;
+  flyoutCount: number;
   loading?: boolean;
   error?: string; // not using as of now
   newConfig?: boolean; // TODO - is this required?
   data?: FormDefinition;
   page?: any;
   updatedAt?: any;
-  downloadedAt?: any;
+  downloadedAt?: DownloadedAt;
+  persona?: any;
 }
 
 export default class Designer extends Component<Props, State> {
-  state = { loading: true, flyoutCount: 0 };
+  state: State = { loading: true, flyoutCount: 0 };
 
   designerApi = new DesignerApi();
 
@@ -35,21 +38,31 @@ export default class Designer extends Component<Props, State> {
     return this.props.match?.params?.id;
   }
 
-  updateDownloadedAt = (time) => {
+  updateDownloadedAt = (time: DownloadedAt): void => {
     this.setState({ downloadedAt: time });
   };
 
-  incrementFlyoutCounter = (callback = () => {}) => {
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
+  incrementFlyoutCounter = (callback: () => void = () => {}) => {
     let currentCount = this.state.flyoutCount;
-    this.setState({ flyoutCount: ++currentCount }, callback());
+    this.setState(
+      { flyoutCount: ++currentCount },
+      (callback() as unknown) as () => void
+    );
   };
 
-  decrementFlyoutCounter = (callback = () => {}) => {
+  decrementFlyoutCounter = (callback: () => void) => {
     let currentCount = this.state.flyoutCount;
-    this.setState({ flyoutCount: --currentCount }, callback());
+    this.setState(
+      { flyoutCount: --currentCount },
+      (callback() as unknown) as () => void
+    );
   };
 
-  save = async (toUpdate, callback = () => {}) => {
+  save = async (
+    toUpdate: FormDefinition,
+    callback: () => void = () => undefined
+  ): Promise<FormDefinition | undefined> => {
     try {
       await this.designerApi.save(this.id, toUpdate);
       this.setState(
@@ -58,19 +71,20 @@ export default class Designer extends Component<Props, State> {
           updatedAt: new Date().toLocaleTimeString(),
           error: undefined,
         },
-        callback()
+        (callback() as unknown) as () => void
       );
       return toUpdate;
     } catch (e) {
-      this.setState({ error: e.message });
+      this.setState({ error: (e as Error).message });
       this.props.history.push({
         pathname: "/save-error",
         state: { id: this.id },
       });
+      return undefined;
     }
   };
 
-  updatePageContext = (page) => {
+  updatePageContext = (page: State["page"]) => {
     this.setState({ page });
   };
 
@@ -92,20 +106,21 @@ export default class Designer extends Component<Props, State> {
     const flyoutContextProviderValue = {
       count: flyoutCount,
       increment: this.incrementFlyoutCounter,
-      decrement: this.decrementFlyoutCounter,
+      decrement: this.decrementFlyoutCounter as () => void,
     };
-    const dataContextProviderValue = { data, save: this.save };
+    const dataContextProviderValue = {
+      data: data as FormDefinition,
+      save: (this.save as unknown) as (
+        toUpdate: FormDefinition
+      ) => Promise<false>,
+    };
     return (
       <FeatureFlagProvider>
         <DataContext.Provider value={dataContextProviderValue}>
           <FlyoutContext.Provider value={flyoutContextProviderValue}>
             <div id="designer">
               <Prompt when={!error} message={`${i18n("leaveDesigner")}`} />
-              <Menu
-                id={this.id}
-                updateDownloadedAt={this.updateDownloadedAt}
-                updatePersona={this.updatePersona}
-              />
+              <Menu id={this.id} updateDownloadedAt={this.updateDownloadedAt} />
               <Visualisation
                 downloadedAt={this.state.downloadedAt}
                 updatedAt={this.state.updatedAt}

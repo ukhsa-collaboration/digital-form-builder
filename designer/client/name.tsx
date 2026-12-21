@@ -4,7 +4,7 @@ import { isEmpty } from "./helpers";
 import { withI18nRef, I18n } from "./i18n";
 
 type Props = {
-  updateModel?: (arg0: any) => {} | null | undefined;
+  updateModel?: (arg0: any) => unknown;
   hint: string | null | undefined;
   name: string;
   id: string;

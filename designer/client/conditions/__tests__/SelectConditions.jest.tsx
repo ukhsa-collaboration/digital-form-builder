@@ -44,7 +44,7 @@ describe("SelectConditions", () => {
 });
 
 test("SelectConditions renders available conditions", () => {
-  let data = {
+  const data = {
     lists: [],
     pages: [
       {

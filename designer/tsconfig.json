@@ -1,7 +1,12 @@
 {
-  "baseUrl": ".",
   "extends": "../tsconfig.json",
   "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@govuk-jsx/*": [
+        "../node_modules/@xgovformbuilder/govuk-react-jsx/govuk/components/*"
+      ]
+    },
     "outDir": "dist",
     "composite": true,
     "declaration": true,
@@ -19,8 +24,5 @@
     "client/i18n/translations/en.translation.json",
     "test/helpers/window-stubbing.js"
   ],
-  "paths": {
-    "@govuk-jsx/*": ["../node_modules/@xgovformbuilder/govuk-react-jsx/govuk/components/*"],
-    "*": ["node_modules/*", "../node_modules"]
-  }
+  "references": [{ "path": "../model" }]
 }

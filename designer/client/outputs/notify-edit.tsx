@@ -9,12 +9,12 @@ import classNames from "classnames";
 import { i18n } from "../i18n";
 import { allInputs } from "../data/component/inputs";
 
-type State = {};
+type State = Record<string, never>;
 
 type Props = {
   data: any; // TODO: type
   output: Output;
-  onEdit: ({ data: any }) => void;
+  onEdit: ({ data }: { data: any }) => void;
   errors: ValidationErrors;
 };
 

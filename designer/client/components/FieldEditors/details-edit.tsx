@@ -1,13 +1,20 @@
 import React, { useContext } from "react";
-import { ComponentContext } from "../../reducers/component/componentReducer";
+import {
+  ComponentContext,
+  ComponentState,
+} from "../../reducers/component/componentReducer";
 import { Actions } from "../../reducers/component/types";
 import { Input } from "@govuk-jsx/input";
 import { withI18n } from "../../i18n";
 import classNames from "classnames";
 import { ErrorMessage } from "../ErrorMessage";
+import type { DetailsComponent } from "@xgovformbuilder/model";
 
 type Props = {
-  context: any; // TODO
+  context: React.Context<{
+    state: ComponentState;
+    dispatch: React.Dispatch<any>; // TODO
+  }>;
   i18n: any;
 };
 
@@ -16,6 +23,7 @@ function DetailsEdit({ i18n, context = ComponentContext }: Props) {
   // but if you editing a component which is a children of a list based component, then the props.context is the ListContext.
   const { state, dispatch } = useContext(context);
   const { selectedComponent, errors = {} } = state;
+  const { content } = selectedComponent as Partial<DetailsComponent>;
 
   return (
     <div>
@@ -60,8 +68,8 @@ function DetailsEdit({ i18n, context = ComponentContext }: Props) {
           className="govuk-textarea"
           id="field-content"
           name="content"
-          defaultValue={selectedComponent.content}
-          rows="10"
+          defaultValue={content}
+          rows={10}
           onChange={(e) =>
             dispatch({
               type: Actions.EDIT_CONTENT,

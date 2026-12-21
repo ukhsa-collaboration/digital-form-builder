@@ -1,4 +1,5 @@
 import React, { useContext, useState } from "react";
+import type { ConditionRawData } from "@xgovformbuilder/model";
 import InlineConditions from "./InlineConditions";
 import { Flyout } from "./../components/Flyout";
 import { DataContext } from "../context";
@@ -7,23 +8,30 @@ import { i18n } from "../i18n";
 import { allInputs } from "../data";
 
 function useConditionsEditor() {
-  const [editingCondition, setEditingCondition] = useState(null);
+  const [
+    editingCondition,
+    setEditingCondition,
+  ] = useState<ConditionRawData | null>(null);
+
   const [showAddCondition, setShowAddCondition] = useState(false);
 
-  function onClickCondition(e, condition) {
+  function onClickCondition(
+    e: React.SyntheticEvent,
+    condition: ConditionRawData
+  ) {
     e.preventDefault();
     setEditingCondition(condition);
   }
-  function onClickAddCondition(e) {
+  function onClickAddCondition(e: React.SyntheticEvent) {
     e.preventDefault();
     setShowAddCondition(true);
   }
-  function editFinished(e) {
+  function editFinished(e?: React.SyntheticEvent) {
     e?.preventDefault();
     setEditingCondition(null);
     setShowAddCondition(false);
   }
-  function cancelInlineCondition(e) {
+  function cancelInlineCondition(e?: React.SyntheticEvent) {
     e?.preventDefault?.();
     setEditingCondition(null);
     setShowAddCondition(false);
@@ -39,7 +47,9 @@ function useConditionsEditor() {
   };
 }
 
-type Props = {};
+type Props = {
+  path: string;
+};
 
 export function ConditionsEdit({ path }: Props) {
   const {

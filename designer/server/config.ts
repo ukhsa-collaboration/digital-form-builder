@@ -87,7 +87,7 @@ const value: Config = result.value;
 /**
  * TODO:- replace this with a top-level await when upgraded to node 16
  */
-async function getAwsConfigCredentials(): Promise<CredentialsOptions | {}> {
+async function getAwsConfigCredentials(): Promise<CredentialsOptions> {
   return new Promise(function (resolve, reject) {
     if (value.persistentBackend === "s3") {
       return AWS.config.getCredentials(async function (err) {
@@ -96,13 +96,13 @@ async function getAwsConfigCredentials(): Promise<CredentialsOptions | {}> {
           reject(err);
         } else {
           resolve({
-            accessKeyId: AWS.config.credentials.accessKeyId,
-            secretAccessKey: AWS.config.credentials.secretAccessKey,
+            accessKeyId: AWS.config.credentials?.accessKeyId ?? "",
+            secretAccessKey: AWS.config.credentials?.secretAccessKey ?? "",
           });
         }
       });
     } else {
-      resolve({});
+      resolve({ accessKeyId: "", secretAccessKey: "" });
     }
   });
 }

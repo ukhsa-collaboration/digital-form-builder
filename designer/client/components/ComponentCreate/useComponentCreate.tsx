@@ -1,4 +1,10 @@
-import React, { useEffect, useContext, useState, useLayoutEffect } from "react";
+import React, {
+  useEffect,
+  useContext,
+  useState,
+  useLayoutEffect,
+  FormEvent,
+} from "react";
 import { ComponentDef } from "@xgovformbuilder/model";
 
 import { i18n } from "../../i18n";
@@ -18,7 +24,7 @@ function useComponentCreate(props) {
   const { data, save } = useContext(DataContext);
   const { state, dispatch } = useContext(ComponentContext);
   const { selectedComponent, errors = {}, hasValidated } = state;
-  const { page, toggleAddComponent = () => {} } = props;
+  const { page, toggleAddComponent } = props;
 
   const [isSaving, setIsSaving] = useState(false);
   const hasErrors = hasValidationErrors(errors);
@@ -37,7 +43,7 @@ function useComponentCreate(props) {
     }
   }, [hasValidated, hasErrors]);
 
-  const handleSubmit = async (e?: Event) => {
+  const handleSubmit = async (e?: FormEvent<HTMLFormElement>) => {
     e?.preventDefault();
 
     if (!hasValidated) {
@@ -50,10 +56,16 @@ function useComponentCreate(props) {
     }
 
     setIsSaving(true);
-    const { isNew, ...selectedComponent } = state.selectedComponent;
-    const updatedData = addComponent(data, page.path, selectedComponent);
+    const { selectedComponent } = state;
+    const updatedData = addComponent(
+      data,
+      page.path,
+      selectedComponent as ComponentDef
+    );
     await save(updatedData);
-    toggleAddComponent();
+    if (toggleAddComponent) {
+      toggleAddComponent();
+    }
   };
 
   const handleTypeChange = (component: ComponentDef) => {

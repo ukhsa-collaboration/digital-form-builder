@@ -11,11 +11,16 @@ const lab = Lab.script();
 exports.lab = lab;
 const { test, describe, beforeEach, afterEach } = lab;
 
-function HookWrapper(props) {
+type WrapperProps = {
+  hook?: () => ReturnType<typeof useFlyoutEffect>;
+};
+
+type FlyoutProps = Parameters<typeof useFlyoutEffect>[0];
+
+function HookWrapper(props: WrapperProps) {
   const hook = props.hook ? props.hook() : undefined;
-  // @ts-ignore
-  // eslint-disable-next-line react/no-unknown-property
-  return <div hook={hook} />;
+  const exposedProps: Record<string, unknown> = { hook };
+  return <div {...exposedProps} />;
 }
 
 describe("useFlyoutContext", () => {
@@ -37,7 +42,9 @@ describe("useFlyoutContext", () => {
     const flyoutContextProviderValue = { count: 0, increment, decrement };
     wrapper = mount(
       <FlyoutContext.Provider value={flyoutContextProviderValue}>
-        <HookWrapper hook={() => useFlyoutEffect({ show: true })} />
+        <HookWrapper
+          hook={() => useFlyoutEffect({ show: true } as FlyoutProps)}
+        />
       </FlyoutContext.Provider>
     );
     expect(increment.calledOnce).to.equal(true);
@@ -48,7 +55,9 @@ describe("useFlyoutContext", () => {
     const flyoutContextProviderValue = { count: 0, increment, decrement };
     wrapper = mount(
       <FlyoutContext.Provider value={flyoutContextProviderValue}>
-        <HookWrapper hook={() => useFlyoutEffect({ show: true })} />
+        <HookWrapper
+          hook={() => useFlyoutEffect({ show: true } as FlyoutProps)}
+        />
       </FlyoutContext.Provider>
     );
 
@@ -66,7 +75,9 @@ describe("useFlyoutContext", () => {
     expect(increment.notCalled).to.equal(true);
     wrapper = mount(
       <FlyoutContext.Provider value={flyoutContextProviderValue}>
-        <HookWrapper hook={() => useFlyoutEffect({ show: true })} />
+        <HookWrapper
+          hook={() => useFlyoutEffect({ show: true } as FlyoutProps)}
+        />
       </FlyoutContext.Provider>
     );
 

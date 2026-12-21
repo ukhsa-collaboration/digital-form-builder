@@ -7,7 +7,7 @@ import { DataContext } from "../../../context";
 
 describe("para edit", () => {
   function TestComponentWithContext({ children }) {
-    let data = {
+    const data = {
       pages: [
         {
           title: "First page",

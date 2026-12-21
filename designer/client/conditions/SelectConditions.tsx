@@ -91,7 +91,7 @@ class SelectConditions extends React.Component<Props, State> {
     const { data } = this.context;
     const fields: any = Object.values(this.fieldsForPath(path));
     const { conditions = [] } = data;
-    let conditionsForPath: any[] = [];
+    const conditionsForPath: any[] = [];
     const conditionsByTypeMap = conditionsByType(conditions);
 
     fields.forEach((field) => {

@@ -1,21 +1,18 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
-import userEvent, { TargetElement } from "@testing-library/user-event";
-
+import userEvent from "@testing-library/user-event";
 import { ComponentCreate } from "../ComponentCreate";
 import { ComponentContextProvider } from "../../../reducers/component";
 import { DataContext } from "../../../context";
-import { DetailsComponent } from "@xgovformbuilder/model";
-import * as Data from "../../../data";
-import { addComponent } from "../../../data";
+import { DetailsComponent, FormDefinition } from "@xgovformbuilder/model";
 
 describe("ComponentCreate:", () => {
-  const data = {
+  const data = ({
     pages: [{ path: "/1", title: "", controller: "", section: "" }],
     lists: [],
     sections: [],
     startPage: "",
-  };
+  } as unknown) as FormDefinition;
 
   const page = { path: "/1" };
 
@@ -60,11 +57,11 @@ describe("ComponentCreate:", () => {
 
     userEvent.click(getByText("Details"));
 
-    const titleInput = (await screen.findByLabelText("Title")) as TargetElement;
+    const titleInput = await screen.findByLabelText("Title");
     const contentTextArea = container.querySelector(
       "#field-content"
-    ) as TargetElement;
-    const saveBtn = container.querySelector("button") as TargetElement;
+    ) as HTMLTextAreaElement;
+    const saveBtn = screen.getByRole("button", { name: "Save" });
 
     userEvent.type(titleInput, "Details");
     userEvent.type(contentTextArea, "content");
@@ -82,30 +79,30 @@ describe("ComponentCreate:", () => {
 
   test("Should have functioning 'Back to create component list' link", () => {
     // - when
-    const { queryByTestId, queryByText } = render(
+    const { getByText, queryByTestId } = render(
       <WrappingComponent componentValue={false}>
         <ComponentCreate page={page} />
       </WrappingComponent>
     );
-    const backBtnTxt: string = "Back to create component list";
+    const backBtnTxt = "Back to create component list";
 
     expect(queryByTestId("component-create-list")).toBeInTheDocument();
 
-    userEvent.click(queryByText("Details") as TargetElement);
+    userEvent.click(getByText("Details"));
 
     // - then
     expect(queryByTestId("component-create-list")).toBeNull();
-    expect(queryByText(backBtnTxt)).toBeInTheDocument();
+    expect(getByText(backBtnTxt)).toBeInTheDocument();
 
-    userEvent.click(queryByText(backBtnTxt) as TargetElement);
+    userEvent.click(getByText(backBtnTxt));
 
     expect(queryByTestId("component-create-list")).toBeInTheDocument();
-    expect(queryByText(backBtnTxt)).toBeNull();
+    expect(screen.queryByText(backBtnTxt)).toBeNull();
   });
 
   test("Should display ErrorSummary when validation fails", async () => {
     // - when
-    const { container, getByText, queryByRole } = render(
+    const { getByText, queryByRole } = render(
       <WrappingComponent componentValue={false}>
         <ComponentCreate page={page} />
       </WrappingComponent>
@@ -113,9 +110,9 @@ describe("ComponentCreate:", () => {
 
     expect(queryByRole("alert")).toBeNull();
 
-    userEvent.click(getByText("Details") as TargetElement);
+    userEvent.click(getByText("Details"));
     await screen.findByLabelText("Title");
-    userEvent.click(container.querySelector("button") as TargetElement);
+    userEvent.click(screen.getByRole("button", { name: "Save" }));
 
     // - then
     expect(queryByRole("alert")).toBeInTheDocument();

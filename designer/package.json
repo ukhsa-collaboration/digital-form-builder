@@ -25,7 +25,7 @@
     "jest:server": "jest --coverage --config=jest.server.config.js --runInBand",
     "jest:watch": "jest --watch",
     "audit": "npm audit --audit-level=high",
-    "type-check": "tsc --noEmit",
+    "type-check": "tsc -b ../model && tsc --noEmit",
     "merge-coverage": "lcov-result-merger 'test-coverage/**/lcov.info' 'test-coverage/lcov.info'",
     "generate-docs": "typedoc src --tsconfig tsconfig.json --out ../docs/designer/typedoc --exclude '**/*+(index|.test|.jest).ts'"
   },
@@ -86,6 +86,7 @@
     "@testing-library/user-event": "^13.5.0",
     "@types/dagre": "^0.7.47",
     "@types/hapi": "^18.0.7",
+    "@types/jest": "^26",
     "@types/node": "^17.0.21",
     "@types/react": "^17.0.39",
     "@types/react-dom": "^17.0.11",

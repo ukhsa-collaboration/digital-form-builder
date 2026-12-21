@@ -65,13 +65,13 @@ export class QueueService {
     } catch (e) {
       this.logger.error(
         ["queueService", "processSubmissions"],
-        `${ERRORS.DB_FIND_ERROR}: ${e?.message ?? e}`
+        `${ERRORS.DB_FIND_ERROR}: ${e instanceof Error ? e.message : e}`
       );
       return;
     }
   }
 
-  async updateWithSuccess(row: Submission, reference: string = "UNKNOWN") {
+  async updateWithSuccess(row: Submission, reference = "UNKNOWN") {
     const update = await this.prisma.submission.update({
       data: {
         return_reference: reference,

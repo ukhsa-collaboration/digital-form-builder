@@ -54,11 +54,11 @@ class OutputEdit extends Component<Props, State> {
       (formData.get("output-type") as OutputType) || output.type;
     const outputName = formData.get("output-name") as string;
     const outputTitle = formData.get("output-title") as string;
-    let validationErrors = this.validate(formData, outputType);
+    const validationErrors = this.validate(formData, outputType);
 
     if (hasValidationErrors(validationErrors)) return;
 
-    let outputIndex: number = -1;
+    let outputIndex = -1;
 
     if (output.name) {
       outputIndex = data.outputs.indexOf(output);
@@ -134,7 +134,7 @@ class OutputEdit extends Component<Props, State> {
 
     switch (outputType) {
       case OutputType.Email:
-        let emailAddress = formData.get("email-address") as string;
+        const emailAddress = formData.get("email-address") as string;
         validateNotEmpty(
           "email-address",
           "email address",
@@ -144,9 +144,9 @@ class OutputEdit extends Component<Props, State> {
         );
         break;
       case OutputType.Notify:
-        let templateId = formData.get("template-id") as string;
-        let apiKey = formData.get("api-key") as string;
-        let emailField = formData.get("email-field") as string;
+        const templateId = formData.get("template-id") as string;
+        const apiKey = formData.get("api-key") as string;
+        const emailField = formData.get("email-field") as string;
         validateNotEmpty(
           "template-id",
           "template id",
@@ -164,7 +164,7 @@ class OutputEdit extends Component<Props, State> {
         );
         break;
       case OutputType.Webhook:
-        let url = formData.get("webhook-url") as string;
+        const url = formData.get("webhook-url") as string;
         if (!url) {
           errors.url = {
             href: "#webhook-url",

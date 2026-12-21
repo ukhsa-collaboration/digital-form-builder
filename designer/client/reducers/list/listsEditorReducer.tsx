@@ -31,7 +31,9 @@ export const ListsEditorContext = createContext<{
   dispatch: React.Dispatch<any>;
 }>({
   state: initListsEditingState(),
-  dispatch: () => {},
+  dispatch: () => {
+    // intentionally empty: default value used outside of a provider
+  },
 });
 ListsEditorContext.displayName = "ListsEditorContext";
 

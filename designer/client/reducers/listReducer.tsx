@@ -3,6 +3,7 @@ import React, { createContext, useContext, useReducer } from "react";
 import { DataContext } from "../context";
 import { ListActions } from "./listActions";
 import { arrayMove } from "../helpers";
+import type { ValidationErrors } from "../validations";
 
 export interface ListState {
   selectedList?: any; // TODO:- type
@@ -13,7 +14,7 @@ export interface ListState {
   initialName?: string;
   initialTitle?: string;
   errors?: any;
-  listItemErrors?: any;
+  listItemErrors?: ValidationErrors;
 }
 
 export const ListContext = createContext<{
@@ -21,7 +22,9 @@ export const ListContext = createContext<{
   dispatch: React.Dispatch<any>;
 }>({
   state: {},
-  dispatch: () => {},
+  dispatch: () => {
+    // intentionally empty: default value used outside of a provider
+  },
 });
 
 /**

@@ -4,17 +4,17 @@ import randomId from "../randomId";
 import OutputEdit from "./output-edit";
 import { Output } from "./types";
 
-type Props = {};
+type Props = Record<string, never>;
 
 type State = {
   showAddOutput: boolean;
-  output?: any; //TODO: type
+  output?: Output | null;
   id?: string;
 };
 
 class OutputsEdit extends React.Component<Props, State> {
   static contextType = DataContext;
-  constructor(props) {
+  constructor(props: Props) {
     super(props);
     this.state = {
       showAddOutput: false,
@@ -23,7 +23,7 @@ class OutputsEdit extends React.Component<Props, State> {
     };
   }
 
-  onClickOutput = (event: MouseEvent, output) => {
+  onClickOutput = (event: MouseEvent, output: Output) => {
     event.preventDefault();
 
     this.setState({
@@ -59,7 +59,7 @@ class OutputsEdit extends React.Component<Props, State> {
               />
             ) : (
               <ul className="govuk-list">
-                {(outputs || []).map((output) => (
+                {(outputs || []).map((output: Output) => (
                   <li key={output.name}>
                     <a href="#" onClick={(e) => this.onClickOutput(e, output)}>
                       {output.title || output.name}

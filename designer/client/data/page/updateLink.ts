@@ -1,5 +1,5 @@
 import { ConditionRawData, FormDefinition } from "@xgovformbuilder/model";
-import { Path } from "../../reducers/data/types";
+import { Path } from "../types";
 import { findPage } from "./findPage";
 
 export function updateLink(

@@ -9,13 +9,17 @@ import type { ComponentActions } from "./types";
 import { Meta, Schema, Fields, Options, Actions } from "./types";
 import { ComponentDef } from "@xgovformbuilder/model";
 import logger from "../../plugins/logger";
+import type { ValidationErrors } from "../../validations";
 
-type ComponentState = {
+export type ComponentState = {
   selectedComponent: Partial<ComponentDef>;
   isNew?: boolean;
   initialName?: ComponentDef["name"];
   pagePath?: string;
-  listItemErrors?: {};
+  listItemErrors?: ValidationErrors;
+  errors?: Record<string, any>;
+  hasValidated?: boolean;
+  showDeleteWarning?: boolean;
 };
 
 const defaultValues = {
@@ -29,7 +33,9 @@ export const ComponentContext = createContext<{
   dispatch: React.Dispatch<any>;
 }>({
   state: defaultValues,
-  dispatch: () => {},
+  dispatch: () => {
+    // intentionally empty: default value used outside of a provider
+  },
 });
 
 /**
@@ -42,7 +48,10 @@ const ActionsReducerCollection = [
   [Schema, schemaReducer],
 ];
 
-export function valueIsInEnum<T>(value: keyof ComponentActions, enumType: T) {
+export function valueIsInEnum<T extends object>(
+  value: keyof ComponentActions,
+  enumType: T
+) {
   return Object.values(enumType).indexOf(value) !== -1;
 }
 
@@ -79,7 +88,7 @@ export function componentReducer(
       ...subReducer(state, action),
     };
   } else {
-    logger.log("Unrecognised action:", action.type);
+    logger.error("Unrecognised action:", action.type);
     return { ...state, selectedComponent };
   }
 }

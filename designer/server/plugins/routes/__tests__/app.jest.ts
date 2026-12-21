@@ -1,7 +1,8 @@
-const { createServer } = require("../../../createServer");
+import type { Server } from "@hapi/hapi";
+import { createServer } from "../../../createServer";
 
 describe("App routes test", () => {
-  const startServer = async (): Promise<hapi.Server> => {
+  const startServer = async (): Promise<Server> => {
     const server = await createServer();
     await server.start();
     return server;

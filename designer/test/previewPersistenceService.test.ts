@@ -18,11 +18,14 @@ suite("PreviewPersistenceService", () => {
     payload: Buffer.from(JSON.stringify({ values: "OK" })),
   };
 
+  let getStub: sinon.SinonStub;
+  let postStub: sinon.SinonStub;
+
   beforeEach(async () => {
-    sandbox.stub(Wreck, "get").callsFake(() => {
+    getStub = sandbox.stub(Wreck, "get").callsFake(() => {
       return Promise.resolve(GET_RESPONSE);
     });
-    sandbox.stub(Wreck, "post").callsFake((url) => {
+    postStub = sandbox.stub(Wreck, "post").callsFake(() => {
       return Promise.resolve(UPLOAD_RESPONSE);
     });
   });
@@ -37,8 +40,7 @@ suite("PreviewPersistenceService", () => {
     const configuration = "test";
     const result = await previewService.uploadConfiguration(id, configuration);
 
-    // @ts-ignore
-    expect(Wreck.post.getCall(0).args).to.equal([
+    expect(postStub.getCall(0).args).to.equal([
       `${config.publishUrl}/publish`,
       {
         payload: JSON.stringify({ id, configuration }),
@@ -54,13 +56,11 @@ suite("PreviewPersistenceService", () => {
     const newName = "test";
     const result = await previewService.copyConfiguration(configId, newName);
 
-    // @ts-ignore
-    expect(Wreck.get.getCall(0).args).to.equal([
+    expect(getStub.getCall(0).args).to.equal([
       `${config.publishUrl}/published/${configId}`,
     ]);
 
-    // @ts-ignore
-    expect(Wreck.post.getCall(0).args).to.equal([
+    expect(postStub.getCall(0).args).to.equal([
       `${config.publishUrl}/publish`,
       {
         payload: JSON.stringify({ id: newName, configuration: "OK" }),
@@ -81,8 +81,7 @@ suite("PreviewPersistenceService", () => {
     const previewService = new PreviewPersistenceService();
     const result = await previewService.getConfiguration(id);
 
-    // @ts-ignore
-    expect(Wreck.get.getCall(0).args).to.equal([
+    expect(getStub.getCall(0).args).to.equal([
       `${config.publishUrl}/published/${id}`,
     ]);
 

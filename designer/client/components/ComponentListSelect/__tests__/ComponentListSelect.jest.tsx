@@ -13,7 +13,7 @@ import { ListsEditorContextProvider } from "../../../reducers/list/listsEditorRe
 import { ListContextProvider } from "../../../reducers/listReducer";
 
 describe("ComponentListSelect", () => {
-  let data = {
+  const data = {
     pages: [
       {
         title: "First page",

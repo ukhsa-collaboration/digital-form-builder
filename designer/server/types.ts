@@ -16,17 +16,11 @@ declare module "@hapi/hapi" {
     logger: Logger;
   }
 
-  interface Response {}
-
   interface Server {
     logger: Logger;
     services: Services; // plugin schmervice
     registerService: (services: any[]) => void; // plugin schmervice
     // log: (tags: string | string[], data?: any) => void;
-  }
-
-  interface ResponseToolkit {
-    // view: (viewName: string, data?: { [prop: string]: any }) => any; // plugin view
   }
 }
 

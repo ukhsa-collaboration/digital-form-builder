@@ -67,7 +67,7 @@ export const Page = ({ page, previewUrl, id, layout }) => {
         "field"
     ) ?? [];
 
-  let pageTitle =
+  const pageTitle =
     page.title ||
     (formComponents.length === 1 && page.components[0] === formComponents[0]
       ? formComponents[0].title

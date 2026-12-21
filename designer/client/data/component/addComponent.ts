@@ -1,5 +1,5 @@
 import { ComponentDef, FormDefinition } from "@xgovformbuilder/model";
-import { Path } from "../../reducers/data/types";
+import { Path } from "../types";
 import { findPage } from "../page";
 
 export function addComponent(
