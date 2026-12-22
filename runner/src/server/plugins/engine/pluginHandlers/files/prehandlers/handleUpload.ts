@@ -28,6 +28,16 @@ export async function handleUpload(
     return h.continue;
   }
 
+  /**
+   * files is an array of tuples containing key and value.
+   * value may be an array of file data where multiple files have been uploaded
+   */
+  const validFiles = request.pre.validFiles;
+
+  if (!validFiles?.length) {
+    return h.continue;
+  }
+
   if (!config?.url) {
     logger.error(
       { formId: request.params?.id },
@@ -37,12 +47,6 @@ export async function handleUpload(
       "File uploads require documentUploadApiUrl to be set on the form"
     );
   }
-
-  /**
-   * files is an array of tuples containing key and value.
-   * value may be an array of file data where multiple files have been uploaded
-   */
-  const validFiles = request.pre.validFiles;
 
   for (const entry of validFiles) {
     const [fieldName, streams] = entry;
