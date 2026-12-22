@@ -37,10 +37,14 @@ services:
       - NODE_ENV=test
       - ENFORCE_CSRF=false
       - ALLOW_USER_TEMPLATES=true
-      - NODE_CONFIG={"documentUploadApiUrl":null}
     command: yarn runner start
     depends_on:
       - redis
+      - upload-api
+  upload-api:
+    container_name: upload-api
+    build:
+      context: ./e2e/upload-api-stub
   redis:
     image: "redis:alpine"
     command: redis-server --requirepass 123abc

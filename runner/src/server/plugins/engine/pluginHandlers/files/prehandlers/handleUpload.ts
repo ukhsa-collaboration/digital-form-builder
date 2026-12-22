@@ -1,3 +1,4 @@
+import Boom from "@hapi/boom";
 import { HapiRequest, HapiResponseToolkit } from "server/types";
 
 const parsedError = (key: string, error?: string) => {
@@ -14,7 +15,10 @@ export async function handleUpload(
   h: HapiResponseToolkit,
   config?: { url?: string; additionalHeaders?: Record<string, string> }
 ) {
-  const { cacheService, uploadService } = request.service.getServices("cacheService", "uploadService");
+  const { cacheService, uploadService } = request.service.getServices(
+    "cacheService",
+    "uploadService"
+  );
   const state = await cacheService.getState(request);
   let originalFilenames = state?.originalFilenames ?? {};
   let logger = request.server.logger;
@@ -29,6 +33,20 @@ export async function handleUpload(
    * value may be an array of file data where multiple files have been uploaded
    */
   const validFiles = request.pre.validFiles;
+
+  if (!validFiles?.length) {
+    return h.continue;
+  }
+
+  if (!config?.url) {
+    logger.error(
+      { formId: request.params?.id },
+      "No documentUploadApiUrl configured at form level"
+    );
+    throw Boom.badImplementation(
+      "File uploads require documentUploadApiUrl to be set on the form"
+    );
+  }
 
   for (const entry of validFiles) {
     const [fieldName, streams] = entry;
@@ -48,7 +66,7 @@ export async function handleUpload(
     let errors = new Set<any>();
     try {
       response = await uploadService.uploadDocuments(streams, {
-        url: config?.url ?? request.url.href,
+        url: config.url,
         additionalHeaders: config?.additionalHeaders,
       });
     } catch (err) {
