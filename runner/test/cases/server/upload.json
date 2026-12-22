@@ -1,4 +1,5 @@
 {
+  "documentUploadApiUrl": "http://localhost:9000/v1/files",
   "metadata": {
     "post": "Paris",
     "caseType": "Consular Marriage",

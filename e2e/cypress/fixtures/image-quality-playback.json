@@ -1,4 +1,5 @@
 {
+  "documentUploadApiUrl": "http://upload-api:9000/v1/files",
   "metadata": {},
   "startPage": "/upload-a-file",
   "pages": [

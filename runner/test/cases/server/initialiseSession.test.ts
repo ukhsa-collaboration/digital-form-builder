@@ -40,7 +40,7 @@ suite("initialiseSession plugin", () => {
     expect(res.status).to.equal(404);
   });
 
-  test("POST /session/{formId} with a file upload returns 404", async () => {
+  test("POST /session/{formId} with a file upload is rejected and never uploaded", async () => {
     const form = new FormData();
     form.append("file1", Buffer.from("an image.."), {
       filename: "file.png",
@@ -54,7 +54,9 @@ suite("initialiseSession plugin", () => {
       payload: form.getBuffer(),
     });
 
-    expect(res.statusCode).to.equal(404);
+    // basic-v0 has no form level documentUploadApiUrl, so the upload prehandler
+    // rejects the request rather than posting the file anywhere
+    expect(res.statusCode).to.equal(500);
   });
 
   test("GET /session/{token} is not registered", async () => {

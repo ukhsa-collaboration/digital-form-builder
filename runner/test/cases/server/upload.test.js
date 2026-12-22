@@ -5,7 +5,6 @@ import cheerio from "cheerio";
 import FormData from "form-data";
 import { expect } from "@hapi/code";
 import { stub, restore } from "sinon";
-import config from "src/server/config";
 
 import createServer from "src/server/index";
 import { UploadService } from "src/server/services/upload";
@@ -17,7 +16,6 @@ suite("uploads", () => {
 
   // Create server before each test
   before(async () => {
-    config.documentUploadApiUrl = "http://localhost:9000";
     server = await createServer({
       formFileName: "upload.json",
       formFilePath: __dirname,
@@ -30,6 +28,29 @@ suite("uploads", () => {
   });
 
   test("request with file upload field populated is successful and redirects to next page", async () => {
+    restore();
+    // A bare buffer has no content type, so it is dropped before upload; supply a valid file stream
+    stub(UploadService.prototype, "fileStreamsFromPayload").callsFake(() => [
+      [
+        "file1",
+        [
+          {
+            hapi: {
+              filename: "file.pdf",
+              headers: { "content-type": "application/pdf" },
+            },
+            _data: fs.readFileSync(path.join(__dirname, "dummy.pdf")),
+          },
+        ],
+      ],
+    ]);
+    const uploadDocuments = stub(
+      UploadService.prototype,
+      "uploadDocuments"
+    ).resolves({
+      location: "https://document-upload-endpoint",
+    });
+
     const form = new FormData();
     form.append("fullName", 1);
     form.append("file1", Buffer.from("an image.."));
@@ -44,6 +65,9 @@ suite("uploads", () => {
     expect(response.statusCode).to.equal(302);
     expect(response.headers).to.include("location");
     expect(response.headers.location).to.equal("/upload/summary");
+    expect(uploadDocuments.firstCall.args[1].url).to.equal(
+      "http://localhost:9000/v1/files"
+    );
   });
 
   test("request with file upload field containing virus returns with error message", async () => {
@@ -70,7 +94,7 @@ suite("uploads", () => {
 
     stub(UploadService.prototype, "uploadDocuments").callsFake(async () => {
       return {
-        error: 'The selected files contain a virus',
+        error: "The selected files contain a virus",
       };
     });
 
@@ -87,7 +111,7 @@ suite("uploads", () => {
 
     const $ = cheerio.load(response.payload);
     expect($("[href='#file1']").text().trim()).to.equal(
-      'The selected files contain a virus'
+      "The selected files contain a virus"
     );
   });
 

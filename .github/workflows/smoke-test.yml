@@ -55,11 +55,11 @@ jobs:
       - name: build containers
         # if inputs.build is set to false, the latest images will be pulled from ghcr.io (see docker-compose.smoke.yml)
         if: ${{ inputs.build }}
-        run: docker compose -f docker-compose.smoke.yml build designer runner
+        run: docker compose -f docker-compose.smoke.yml build designer runner upload-api
 
       - name: start containers
         run: |
-          docker compose -f docker-compose.smoke.yml up redis designer -d
+          docker compose -f docker-compose.smoke.yml up redis designer upload-api -d
           sleep 10
 
       - name: start runner
