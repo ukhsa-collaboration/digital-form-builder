@@ -13,6 +13,12 @@
       "title": "Where is your adult social care setting?",
       "sectionForEndSummaryPages": "SettingDetails",
       "unauthenticated": true,
+      "options": {
+        "honorReturnURL": [
+          { "condition": "HPTRegionActive", "value": true },
+          { "value": false }
+        ]
+      },
       "components": [
         {
           "name": "IntroPara",
